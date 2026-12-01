@@ -1,8 +1,5 @@
 using FluentValidation;
 using LazyCache;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -285,39 +282,10 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
   var sessionLifetime = configuration.GetSection(LocalAuthOptions.SectionName).Get<LocalAuthOptions>()?.SessionLifetime
     ?? TimeSpan.FromDays(14);
 
-  services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-      options.Cookie.Name = LocalAuthOptions.CookieName;
-      options.Cookie.HttpOnly = true;
-      options.Cookie.SameSite = SameSiteMode.Lax;
-      options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-      options.ExpireTimeSpan = sessionLifetime;
-      options.SlidingExpiration = true;
-      options.Events.OnRedirectToLogin = context =>
-      {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return Task.CompletedTask;
-      };
-      options.Events.OnRedirectToAccessDenied = context =>
-      {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return Task.CompletedTask;
-      };
-    })
-    // Bearer tokens for machines, next to the cookie. Registering the scheme costs an installation
-    // nothing while it holds no credential: the handler answers "not my request" before it would
-    // touch the database, so a browser never pays for a surface it does not use.
-    .AddScheme<AuthenticationSchemeOptions, AgentTokenAuthenticationHandler>(AgentPrincipal.SchemeName, _ => { });
-
-  // Cookie OR bearer, as one default policy: every [Authorize] endpoint keeps saying "the operator's
-  // installation answered this" without naming how the caller proved itself, and a token cannot mint
-  // or revoke credentials of its own because that controller names the cookie scheme itself.
-  services.AddAuthorization(options => options.DefaultPolicy = new AuthorizationPolicyBuilder(
-    CookieAuthenticationDefaults.AuthenticationScheme,
-    AgentPrincipal.SchemeName
-  ).RequireAuthenticatedUser().Build());
+  // Two ways into the same account - the browser's session cookie and a machine's access token -
+  // composed once here so that no endpoint has to know the difference, and an endpoint that does name
+  // a scheme (the token controller: only a human in a browser issues credentials) is believed.
+  services.AddInstallationAuthentication(sessionLifetime);
 
   // A token's own request budget, plus a tight ceiling on credentials that did not match
   services.AddAgentAccessRateLimiting(

@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Options;
+using ModelContextProtocol;
+using ModelContextProtocol.AspNetCore;
 using Newtonsoft.Json;
 using OpenTelemetry.Metrics;
 using Serilog;
@@ -60,6 +62,7 @@ using StockIndicators.Application.PublicSite;
 using StockIndicators.Enrichers.Yahoo;
 using StockIndicators.Infrastructure.Domain.Providers;
 using StockIndicators.Internal;
+using StockIndicators.Mcp;
 using StockIndicators.Providers.Alpaca;
 using StockIndicators.Providers.Binance;
 using StockIndicators.Providers.BusinessQuant;
@@ -298,6 +301,49 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
   // Live chart updates hub (/hubs/chart): open pages join per-instrument groups, the candle
   // pipeline nudges them when an instrument's candles change (see ChartHub)
   services.AddSignalR();
+
+  // The machine surface (/mcp): the same use cases the web API exposes, behind a schema an AI agent
+  // reads by itself. Stateless on purpose - every call is one HTTP request carrying its own bearer
+  // token, so a restart needs no re-handshake and there is no session for a client to lose.
+  // AgentAccessOptions.MaxRequestsPerMinute is the ceiling of one credential, not of the endpoint.
+  services
+    .AddMcpServer(options =>
+    {
+      options.ServerInfo = new ModelContextProtocol.Protocol.Implementation
+      {
+        Name = "stock-indicators",
+        Version = AppVersion.Version,
+      };
+
+      // Read once per connection by the client and handed to the model as context: what this server
+      // is for and the two or three things that change an agent's behaviour here. Tool descriptions
+      // carry the rest; repeating them here would only push the useful part out of the context.
+      options.ServerInstructions =
+        "Stock Indicators is a self-hosted alert engine one person runs for themselves: rules over market data they provide keys for, delivered to their own channels. " +
+        "Ask instance_status before changing anything: a missing provider key is the usual reason an instrument or a subscription is refused, and providers_test is how a stored key is verified. " +
+        "Provider configuration is read at startup, so after providers_set nothing works until instance_restart. " +
+        "Never store a credential the human did not offer you and never print one you read back. " +
+        "The tools write to the same rules, subscriptions and settings the human sees in their browser: create and read freely, ask before deleting what you did not create.";
+
+      // A tool resolves the installation's services (the use cases, the caller's credential) from a
+      // per-request scope, which is what keeps its database access scoped like the web API's is.
+      options.ScopeRequests = true;
+    })
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    // Tools are the static classes of this assembly marked with [McpServerToolType]; their names,
+    // descriptions and read-only nature are catalogued in AgentToolSurface, which the reference
+    // document is checked against by a test. Serializer options are the surface's own: the DTOs a
+    // tool answers with carry Newtonsoft document types, and an agent must read the same field names
+    // and enum spellings the web API gives it.
+    .WithToolsFromAssembly(typeof(AgentToolSurface).Assembly, AgentJson.Options)
+    // A refused call has to say why, or an agent cannot correct it: the two exception kinds this
+    // installation explains to a browser are explained here too (see AgentToolErrorFilter).
+    .WithRequestFilters(AgentToolErrorFilter.Add);
+
+  // The caller of an MCP tool: the principal the endpoint's authorization produced for this request.
+  // A tool asks for it as a parameter and the protocol library fills it from the request scope, which
+  // is also what keeps it out of the schema the agent sees.
+  services.AddScoped(provider => AgentCallerFactory.From(provider.GetRequiredService<IHttpContextAccessor>().HttpContext));
 
   // MediatR
 
@@ -568,6 +614,15 @@ async Task Configure(WebApplication app)
     });
 
   app.MapControllers();
+
+  // The machine surface (/mcp): the same use cases the web API exposes, in a shape an AI agent reads
+  // by itself (see AgentToolSurface). It answers only a machine credential: a browser session's
+  // cookie is not one, and a model context client has no reason to carry it.
+  if (!publicSite)
+    app.MapMcp(AgentToolSurface.EndpointPath)
+      .RequireAuthorization(policy => policy
+        .AddAuthenticationSchemes(AgentPrincipal.SchemeName)
+        .RequireAuthenticatedUser());
 
   // SPA deep links: anything that is not an API route, a hub, a file or the error page is a
   // client route - serve the app shell and let the router sort it out (404 pages included)

@@ -18,7 +18,7 @@ public static class PublicSiteGate
   /// hand an HTML page to whoever probed <c>/swagger</c>, and must not tell them which private
   /// routes exist either.
   /// </summary>
-  private static readonly string[] ServerSurface = ["/api", "/hubs", "/metrics", "/swagger", "/redoc"];
+  private static readonly string[] ServerSurface = ["/api", "/hubs", "/mcp", "/metrics", "/swagger", "/redoc"];
 
   /// <summary>Not a controller, and the frontend's health overlay asks for it on every instance.</summary>
   public const string HealthPath = "/api/health";

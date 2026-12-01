@@ -54,6 +54,34 @@ public class AgentReadOnlyGuardTests
     Assert.True(AgentReadOnlyGuardMiddleware.IsAllowed(new ClaimsPrincipal(new ClaimsIdentity()), "POST"));
   }
 
+  [Theory]
+  [InlineData("/mcp", false)]
+  [InlineData("/MCP", false)]
+  [InlineData("/mcp/", false)]
+  [InlineData("/api/subscriptions", true)]
+  [InlineData("/mcp-not-a-path", true)]
+  public async Task TheToolEndpointPassesAndTheRestOfTheApiDoesNot(string path, bool refused)
+  {
+    // Every call of the machine surface is one POST, so this guard cannot tell a read from a write
+    // there and lets the endpoint refuse by tool name instead. A path that merely starts with the
+    // same letters still has to be guarded: StartsWithSegments is what keeps "/mcp-not-a-path" in.
+    var context = new DefaultHttpContext
+    {
+      User = ReadOnlyAgent(),
+      Request = { Method = HttpMethods.Post, Path = path },
+    };
+
+    var reachedNext = false;
+    await new AgentReadOnlyGuardMiddleware(_ =>
+    {
+      reachedNext = true;
+      return Task.CompletedTask;
+    }).InvokeAsync(context);
+
+    Assert.Equal(!refused, reachedNext);
+    Assert.Equal(refused ? StatusCodes.Status403Forbidden : StatusCodes.Status200OK, context.Response.StatusCode);
+  }
+
   private static ClaimsPrincipal ReadOnlyAgent() => Agent(readOnly: true);
 
   private static ClaimsPrincipal Agent(bool readOnly) =>

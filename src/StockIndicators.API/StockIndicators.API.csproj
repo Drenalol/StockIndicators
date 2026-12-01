@@ -20,6 +20,9 @@
     <PackageReference Include="AspnetCore.HealthChecks.Npgsql" Version="9.0.0"/>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1"/>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.10"/>
+    <!-- The machine surface of the installation: /mcp, the same use cases as the web API behind a
+         schema an AI agent can read. Official C# SDK (modelcontextprotocol/csharp). -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0"/>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.10">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

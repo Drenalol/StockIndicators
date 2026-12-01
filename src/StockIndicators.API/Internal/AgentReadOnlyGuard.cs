@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using StockIndicators.Application.AgentAccess;
 using StockIndicators.Envelope;
+using StockIndicators.Mcp;
 
 namespace StockIndicators.Internal;
 
@@ -27,7 +28,10 @@ public class AgentReadOnlyGuardMiddleware
 
   public async Task InvokeAsync(HttpContext context)
   {
-    if (IsAllowed(context.User, context.Request.Method))
+    // The MCP endpoint answers one POST per call, whatever that call was, so the method carries no
+    // information here; that endpoint refuses a read-only caller by tool name instead, where the
+    // refusal can name the tool and stay inside the protocol an agent is reading.
+    if (IsToolEndpoint(context.Request.Path) || IsAllowed(context.User, context.Request.Method))
     {
       await _next(context);
       return;
@@ -39,6 +43,13 @@ public class AgentReadOnlyGuardMiddleware
     await context.Response.WriteAsJsonAsync(
       ErrorEnvelope.Create(StatusCodes.Status403Forbidden, "This access token is read-only, state-changing calls are refused"));
   }
+
+  /// <summary>
+  /// Whether this request belongs to the machine surface rather than to the REST API: see
+  /// <see cref="InvokeAsync"/> for why that distinction changes what the guard can say.
+  /// </summary>
+  private static bool IsToolEndpoint(PathString path) =>
+    path.StartsWithSegments(AgentToolSurface.EndpointPath, StringComparison.OrdinalIgnoreCase);
 
   /// <summary>
   /// True when the request may pass. Reads always do; the switch is a property of a machine

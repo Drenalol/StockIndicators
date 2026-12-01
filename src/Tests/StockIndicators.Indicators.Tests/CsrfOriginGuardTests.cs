@@ -89,12 +89,27 @@ public class CsrfOriginGuardTests
   [Fact]
   public void AuthorizationHeader_IsNotAnExemption()
   {
-    // There are no Bearer callers anymore; an auth header must not open a way around the
-    // origin check (it would be a free bypass - anyone can send one).
+    // A bearer token authenticates a machine, but it is not a reason to skip this check: the guard
+    // protects the session cookie, and a request that carries both credentials still rides the
+    // cookie a browser sends on its own. Treating the header as an exemption would be a free bypass,
+    // since anyone can send one.
     var request = Request("POST", origin: "https://evil.example");
     request.Headers.Authorization = "Bearer anything";
 
     Assert.False(CsrfOriginGuardMiddleware.IsAllowed(request, Allowed, CookieName));
+  }
+
+  [Fact]
+  public void AMachineCredentialWithoutACookie_IsNotCsrfTerritory()
+  {
+    // This is how an agent reaches the API, including every call of /mcp (one POST per call): a
+    // bearer token is not ambient, no page can make the caller send it, so there is nothing for an
+    // origin check to protect. A request that carries a cookie as well is a different request, and
+    // the test above is about that one.
+    var request = Request("POST", cookie: null, origin: "https://evil.example");
+    request.Headers.Authorization = "Bearer si_live_anything";
+
+    Assert.True(CsrfOriginGuardMiddleware.IsAllowed(request, Allowed, CookieName));
   }
 
   [Fact]

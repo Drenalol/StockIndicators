@@ -2,6 +2,7 @@ using FluentValidation;
 using LazyCache;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -15,6 +16,7 @@ using Serilog;
 using StackExchange.Redis;
 using StockIndicators;
 using StockIndicators.Application.Account;
+using StockIndicators.Application.AgentAccess;
 using StockIndicators.Application.Auth;
 using StockIndicators.Application.Users;
 using StockIndicators.Application.Charts;
@@ -45,6 +47,7 @@ using StockIndicators.Hubs;
 using StockIndicators.Infrastructure.Configuration;
 using StockIndicators.Infrastructure.Data;
 using StockIndicators.Infrastructure.Database;
+using StockIndicators.Infrastructure.Domain.AgentAccess;
 using StockIndicators.Infrastructure.Domain.Candles;
 using StockIndicators.Infrastructure.Domain.Indicators;
 using StockIndicators.Infrastructure.Domain.Instruments;
@@ -274,6 +277,11 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
   // origin guard below stays as defense-in-depth. 401 instead of a redirect - this is an API.
   services.RegisterOptions<LocalAuthOptions>(LocalAuthOptions.SectionName);
 
+  // Machine access to the same account: an AI agent or a script dials Authorization: Bearer with a
+  // token instead of carrying the browser's cookie. Closed until a credential exists - one in the
+  // environment, or one created under Settings -> Integrations.
+  services.RegisterOptions<AgentAccessOptions>(AgentAccessOptions.SectionName);
+
   var sessionLifetime = configuration.GetSection(LocalAuthOptions.SectionName).Get<LocalAuthOptions>()?.SessionLifetime
     ?? TimeSpan.FromDays(14);
 
@@ -297,9 +305,23 @@ void ConfigureServices(IServiceCollection services, IConfiguration configuration
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return Task.CompletedTask;
       };
-    });
+    })
+    // Bearer tokens for machines, next to the cookie. Registering the scheme costs an installation
+    // nothing while it holds no credential: the handler answers "not my request" before it would
+    // touch the database, so a browser never pays for a surface it does not use.
+    .AddScheme<AuthenticationSchemeOptions, AgentTokenAuthenticationHandler>(AgentPrincipal.SchemeName, _ => { });
 
-  services.AddAuthorization();
+  // Cookie OR bearer, as one default policy: every [Authorize] endpoint keeps saying "the operator's
+  // installation answered this" without naming how the caller proved itself, and a token cannot mint
+  // or revoke credentials of its own because that controller names the cookie scheme itself.
+  services.AddAuthorization(options => options.DefaultPolicy = new AuthorizationPolicyBuilder(
+    CookieAuthenticationDefaults.AuthenticationScheme,
+    AgentPrincipal.SchemeName
+  ).RequireAuthenticatedUser().Build());
+
+  // A token's own request budget, plus a tight ceiling on credentials that did not match
+  services.AddAgentAccessRateLimiting(
+    configuration.GetSection(AgentAccessOptions.SectionName).Get<AgentAccessOptions>()?.MaxRequestsPerMinute ?? 120);
 
   // The single account of the installation, created before the first sign-in so that linking a
   // telegram chat or opening a subscription always has an owner to point at
@@ -414,6 +436,8 @@ void ConfigureContainer(IServiceCollection services, IConfiguration configuratio
   // Provider settings: the settings page's storage and its "check connection" probes
   services.AddScoped<IProviderSettingsStore, ProviderSettingsStore>();
   services.AddScoped<StockIndicators.Application.Onboarding.IAppSettingsStore, StockIndicators.Infrastructure.Domain.AppSettings.AppSettingsStore>();
+  // The machine credentials of this installation (bearer tokens for agents and scripts)
+  services.AddScoped<IAgentTokenStore, AppSettingsAgentTokenStore>();
   services.AddSingleton<IProviderConnectionTester, ProviderConnectionTester>();
 
   // Outgoing mail: nothing signs anyone in with it anymore, it is the transport for
@@ -534,12 +558,22 @@ async Task Configure(WebApplication app)
 
     app.UseAuthentication();
     app.UseAuthorization();
+
+    // Machine callers only: a token's own request budget and the ceiling on credentials that did
+    // not match (see AgentAccessRateLimiting). After authentication, because it partitions by which
+    // credential the request carried.
+    app.UseRateLimiter();
   }
 
   // CSRF defense-in-depth for cookie-authenticated state-changing requests: SameSite=Lax
   // already stops cross-site posts, this also rejects a same-site request from an origin the
   // instance was not configured to be served from
   app.UseCsrfOriginGuard(FrontendOrigins.ForEnvironment(app.Configuration, app.Environment), LocalAuthOptions.CookieName);
+
+  // A read-only access token reads: state-changing calls made with one stop here rather than
+  // reaching a use case that would have to know how its caller authenticated
+  if (!publicSite)
+    app.UseAgentReadOnlyGuard();
 
   if (!publicSite)
     app.UseSwagger();

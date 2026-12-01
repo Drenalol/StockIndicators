@@ -58,6 +58,13 @@ services:
       # starts, but nobody can get in. A PBKDF2 digest instead of the plain value
       # (LocalAuth__PasswordHash) is generated with `dotnet run -- hash-password`.
       LocalAuth__Password: ${SI_PASSWORD}
+      # Optional machine access: an AI agent or a script presents this as
+      #   Authorization: Bearer <token>
+      # Empty (the default) keeps that surface closed; tokens created under
+      # Settings -> Integrations work without this variable and are revocable from the UI.
+      # This one is the bootstrap credential: it exists before anything is written to the
+      # database, which is why an agent that installs the instance sets it and then uses it.
+      AgentAccess__Token: ${SI_AGENT_TOKEN:-}
     ports: ["${API_PORT:-8080}:80"]
 
 volumes:

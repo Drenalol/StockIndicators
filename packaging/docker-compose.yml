@@ -47,6 +47,12 @@ services:
       postgres: { condition: service_healthy }
     # headless Chromium (alert chart images) wants more than the default 64 MB of /dev/shm
     shm_size: 512mb
+    # Provider configuration is read while the application composes itself, so storing a key in
+    # the settings takes effect only after the container is restarted - which the settings page can
+    # only ask for (its rows carry a "restart pending" mark). POST /api/system/restart stops the
+    # process for that moment, and any way of stopping it relies on something starting it again.
+    # Without this line the instance would stay down.
+    restart: unless-stopped
     environment:
       # appsettings.json ships a dev `Urls`; inside the container the instance listens on
       # plain http (a reverse proxy in front terminates https) - this beats appsettings

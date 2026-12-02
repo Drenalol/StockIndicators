@@ -152,6 +152,11 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   carry the `common.updated` chip. The providers panel follows the same rules.
 - **Contracts.** `web/src/types/contracts.ts` is a hand-maintained mirror of the C# DTOs -
   change both sides in the same commit; there is no generator.
+- **Agent-facing files are product files.** `web/public/agent-api.md` is the one reference an agent
+  reads; `AgentApiDocumentTests` compares its tool table with `AgentToolSurface`, so adding or renaming
+  a tool means editing the document in the same commit. `web/public/agent-prompt.md` is the text the
+  landing's install tab copies and `llms.txt` links both. Machine-facing copy stays English in all nine
+  locales - only the human's own intro around it is translated.
 - **JSX gotchas.** `//` outside `{}` in JSX renders as visible text; `///` doc comments inside
   a record's parameter list are CS1587 - use `//`.
 
@@ -170,6 +175,21 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   (plus the gitignored `appsettings.Local.json` for development).
 - Every behavior change gets a test in `Tests/StockIndicators.Indicators.Tests` — the suite is
   the contract for the rules/indicators pipeline.
+- **Machine surface.** `/mcp` (MCP over stateless Streamable HTTP, one POST per call) and REST with
+  `Authorization: Bearer <access token>` are the same use cases. Tool names, read-only flags and
+  descriptions live in `StockIndicators.API/Mcp/AgentToolSurface.cs`: the tool attributes reference it,
+  the read-only rule reads it and `AgentToolSurfaceTests` checks all three, so a tool that is not named
+  there does not exist. Read-only means refused per transport, by the HTTP method for REST
+  (`AgentReadOnlyGuard`) and per call for MCP (`AgentCaller.RequireWritable`) — an MCP call is always a
+  POST, so the method says nothing there. A refusal passes its reason to the caller
+  (`AgentToolErrorFilter`): the protocol library hides exception messages by default, and an agent that
+  is not told what it did wrong repeats it.
+- **Machine credentials.** Tokens are `si_live_...`, stored as a SHA-256 digest in `AppSettings`
+  (no migration), with `AgentAccess:Token` / `SI_AGENT_TOKEN` as the bootstrap credential. Minting and
+  revoking is cookie-only: `Internal/InstallationAuthentication.cs` composes cookie-or-bearer as a
+  *policy scheme*, because a default policy seeded with schemes is added to every endpoint that
+  inherits it — a policy naming the cookie would then still accept a token, and a token that mints
+  tokens is not a limited credential. Never name a scheme in the default policy.
 - Alert images render through headless Chromium against the frontend's `renderer` page
   (`ChartImage` section; `ChartImage:PageHtmlPath` is null in `appsettings.json`, but the
   Dockerfile turns the renderer on with an `ENV` and ships the browser - the published landing

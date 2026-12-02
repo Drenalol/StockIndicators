@@ -7,7 +7,12 @@
 ## Links
 
 - [Source code](https://github.com/Drenalol/StockIndicators): the repository, license and installation instructions.
+- [Agent API](/agent-api.md): what an installation answers a machine - credentials, the MCP endpoint at /mcp, every tool, the rule shape, recipes.
+- [Agent prompt](/agent-prompt.md): the text to paste to an agent that is asked to install and configure an instance.
 - [Indicator catalog](/en/indicators): every indicator the rule builder offers, with its parameters.
 
 The application runs on the user's own machine, ships no market data of its own and does
 not phone home: quotes come from the provider whose API key the operator configures.
+An operator who wants their agent to run the installation hands it one bearer token; the
+machine surface is the same use cases as the web API, and it refuses state-changing calls
+made with a read-only token.

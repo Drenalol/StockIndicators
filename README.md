@@ -34,6 +34,23 @@ one tag, so the same `docker compose up -d` works on a desktop, a small server o
 `SI_IMAGE_TAG=1.0.0` in `.env` to pin an installation to a release instead of following `latest`;
 **Settings → About** shows which build is running.
 
+### Let an agent do it
+
+The installation is built to be operated by an AI agent, not only looked at: `/mcp` speaks Model
+Context Protocol, and the same bearer token opens the web API. Paste
+[`web/public/agent-prompt.md`](https://github.com/Drenalol/StockIndicators/blob/main/web/public/agent-prompt.md)
+to an agent with a shell on the machine, and it clones, configures, starts, connects your providers and
+proves an alert arrives.
+
+```bash
+curl -s http://localhost:8080/agent-api.md   # the reference it reads: credentials, tools, rule shape
+```
+
+Two things to know as the operator: an access token is your password in another shape, so
+`SI_AGENT_TOKEN` (or a named token you create under **Settings → Integrations**) is what you hand over,
+and a token created as read-only has every state-changing call refused. Nothing about this is a hosted
+service: the agent reaches your installation, and only what you gave it a credential for.
+
 ### Building the image yourself
 
 Worth doing in two cases: the instance is published behind a domain and you want the absolute

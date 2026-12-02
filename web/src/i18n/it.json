@@ -916,7 +916,8 @@
           "time": "proprio ora"
         }
       ],
-      "openSource": "AGPL-3.0 · i dati restano a casa"
+      "openSource": "AGPL-3.0 · i dati restano a casa",
+      "agentBadge": "Pronto per agenti · MCP"
     },
     "features": {
       "title": "Cosa ottieni",
@@ -947,6 +948,10 @@
         "condition2": "Volume oltre 2x la media",
         "condition3": "MACD ha incrociato la linea del segnale"
       }
+    },
+    "agentCard": {
+      "title": "Il tuo agente lo gestisce",
+      "text": "Non è un'integrazione finta: gli strumenti MCP e un token bearer coprono tutto ciò che fa l'interfaccia. Un agente salva le tue chiavi provider, scrive regole, gestisce abbonamenti e legge la cronologia degli avvisi - sulla tua macchina, con le tue chiavi."
     },
     "steps": {
       "title": "Tre passi al primo avviso",

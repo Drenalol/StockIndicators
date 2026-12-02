@@ -916,7 +916,8 @@
           "time": "just now"
         }
       ],
-      "openSource": "AGPL-3.0 · your data stays home"
+      "openSource": "AGPL-3.0 · your data stays home",
+      "agentBadge": "Agent-ready · MCP"
     },
     "features": {
       "title": "What you get",
@@ -947,6 +948,10 @@
         "condition2": "Volume above 2x average",
         "condition3": "MACD crossed the signal line"
       }
+    },
+    "agentCard": {
+      "title": "Operated by your agent",
+      "text": "Not a demo integration: MCP tools and one bearer token cover everything the interface does. An agent stores your provider keys, writes rules, manages subscriptions and reads the alert history - on your machine, with your keys."
     },
     "steps": {
       "title": "Three steps to your first alert",

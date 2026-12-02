@@ -916,7 +916,8 @@
           "time": "à l'instant"
         }
       ],
-      "openSource": "AGPL-3.0 · vos données restent chez vous"
+      "openSource": "AGPL-3.0 · vos données restent chez vous",
+      "agentBadge": "Prêt pour un agent · MCP"
     },
     "features": {
       "title": "Ce que tu obtiens",
@@ -947,6 +948,10 @@
         "condition2": "Volume supérieur à 2x la moyenne",
         "condition3": "MACD a croisé la ligne de signal"
       }
+    },
+    "agentCard": {
+      "title": "Piloté par ton agent",
+      "text": "Pas une intégration de démo : les outils MCP et un jeton bearer couvrent tout ce que fait l'interface. Un agent stocke tes clés de fournisseur, écrit des règles, gère les abonnements et lit l'historique des alertes - sur ta machine, avec tes clés."
     },
     "steps": {
       "title": "Trois étapes jusqu'à votre première alerte",

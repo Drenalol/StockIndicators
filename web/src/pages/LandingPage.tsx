@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
-import { Bell, Camera, Check, Code2, GitMerge, Landmark, ListTree, Moon, Send, ShieldCheck, Sun, Terminal, Zap } from 'lucide-react';
+import { Bell, Bot, Camera, Check, Code2, GitMerge, Landmark, ListTree, Moon, Send, ShieldCheck, Sun, Terminal, Zap } from 'lucide-react';
 import { useTranslation, SUPPORTED_LOCALES, LOCALE_NAMES, type Locale } from '@/i18n';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
@@ -45,6 +45,23 @@ function useSeo() {
 }
 
 const FEATURE_ICONS = [Zap, Send, Camera, Landmark, ListTree];
+
+/**
+ * The agent surface, shown as the config a client is actually given. Machine-facing text: it stays
+ * English and untranslated, because it is a snippet a person pastes, not copy they read.
+ */
+const AGENT_MCP_SAMPLE = [
+  '{',
+  '  "mcpServers": {',
+  '    "stock-indicators": {',
+  '      "url": "https://your-host/mcp",',
+  '      "headers": {',
+  '        "Authorization": "Bearer si_live_..."',
+  '      }',
+  '    }',
+  '  }',
+  '}',
+].join('\n');
 
 /**
  * Same-geometry placeholder for the gallery while its payload loads: identical card,
@@ -244,6 +261,12 @@ export default function LandingPage() {
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {l.hero.openSource}
               </Badge>
+              {/* the agent surface is a feature of the product, not a footnote: an MCP server and a
+                  bearer token are what make "self-hosted" mean "yours to drive", not "yours to click" */}
+              <Badge variant="outline" className="h-auto min-h-7 gap-1.5 px-3 py-1 text-xs">
+                <Bot className="h-3.5 w-3.5" />
+                {l.hero.agentBadge}
+              </Badge>
             </div>
             <h1 className="text-2xl font-bold leading-tight md:text-5xl">{l.hero.title}</h1>
             <p className="text-sm text-muted-foreground md:text-lg">{l.hero.subtitle}</p>
@@ -361,6 +384,25 @@ export default function LandingPage() {
                 );
               })}
             </div>
+
+            {/* The agent surface gets a card of its own rather than a tile: it is what turns
+                "self-hosted" from "yours to click" into "yours to drive", and the config block is
+                the proof - the same shape an MCP client is given, this installation at the end of
+                it. The snippet is machine-facing, so it stays English in every locale. */}
+            <Card className="mt-4">
+              <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                <div className="flex gap-4 sm:max-w-xl">
+                  <span className="flex size-11 flex-shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                    <Bot className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold md:text-base">{l.agentCard.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{l.agentCard.text}</p>
+                  </div>
+                </div>
+                <pre className="flex-1 overflow-x-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed">{AGENT_MCP_SAMPLE}</pre>
+              </CardContent>
+            </Card>
           </div>
         </section>
 

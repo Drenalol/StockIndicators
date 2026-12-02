@@ -916,7 +916,8 @@
           "time": "gerade eben"
         }
       ],
-      "openSource": "AGPL-3.0 · Daten bleiben zu Hause"
+      "openSource": "AGPL-3.0 · Daten bleiben zu Hause",
+      "agentBadge": "Agenten bereit · MCP"
     },
     "features": {
       "title": "Was du bekommst",
@@ -947,6 +948,10 @@
         "condition2": "Volumen über dem 2-Fachen des Durchschnitts",
         "condition3": "MACD hat die Signallinie gekreuzt"
       }
+    },
+    "agentCard": {
+      "title": "Vom Agenten bedient",
+      "text": "Kein Demo-Anschluss: MCP-Werkzeuge und ein Bearer-Token decken dasselbe ab wie die Oberfläche. Ein Agent speichert deine Anbieter-Keys, schreibt Regeln, verwaltet Abonnements und liest die Alarm-Historie - auf deinem Rechner, mit deinen Keys."
     },
     "steps": {
       "title": "Drei Schritte zum ersten Alarm",

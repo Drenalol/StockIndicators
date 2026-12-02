@@ -995,8 +995,6 @@
       "agentPromptFailed": "This installation did not return the prompt file.",
       "agentPromptOpen": "Open it",
       "agentPromptRetry": "Try again",
-      "agentTokenNote": "It will need one credential. Put SI_AGENT_TOKEN into .env before the first start, or create an access token under Settings → Integrations once the app runs. A read-only token can look and changes nothing.",
-      "agentReferenceNote": "Everything an installation lets a machine do is written down:",
       "step1Title": "Clone",
       "step2Title": "Configure",
       "step3Title": "Run",

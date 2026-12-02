@@ -995,8 +995,6 @@
       "agentPromptFailed": "Diese Installation hat die Prompt-Datei nicht zurückgegeben.",
       "agentPromptOpen": "Öffnen",
       "agentPromptRetry": "Erneut versuchen",
-      "agentTokenNote": "Du brauchst dafür einen Zugangstoken. Setze SI_AGENT_TOKEN vor dem ersten Start in die .env oder lege einen Zugangs-Token unter Einstellungen → Integrationen an, sobald die App läuft. Ein schreibgeschützter Token darf schauen und ändert nichts.",
-      "agentReferenceNote": "Was eine Installation einer Maschine erlaubt, steht im Referenzdokument:",
       "step1Title": "Klonen",
       "step2Title": "Konfigurieren",
       "step3Title": "Starten",

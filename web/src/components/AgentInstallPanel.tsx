@@ -75,23 +75,6 @@ export default function AgentInstallPanel() {
           )}
         </CardContent>
       </Card>
-
-      <Card>
-        <CardContent className="grid gap-3">
-          <p className="text-sm text-muted-foreground">{l.agentTokenNote}</p>
-          <p className="text-sm text-muted-foreground">
-            {l.agentReferenceNote}{' '}
-            <a
-              href="/agent-api.md"
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-xs font-medium text-primary underline-offset-4 hover:underline"
-            >
-              /agent-api.md
-            </a>
-          </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }

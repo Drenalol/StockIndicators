@@ -62,6 +62,22 @@ public class AgentApiDocumentTests
   }
 
   [Fact]
+  public void TheModelFacingIndexPointsAtBothDocuments()
+  {
+    // llms.txt is what a model reads before it knows this product exists. If it stops naming the
+    // reference and the prompt, everything written for agents becomes unfindable without any
+    // consumer failing: a model that never sees the link never goes looking for the file.
+    var path = Path.Combine(FindRepositoryRoot(), "web", "public", "llms.txt");
+    Assert.True(File.Exists(path), $"No model-facing index at {path}");
+
+    var text = File.ReadAllText(path);
+
+    Assert.Contains("/agent-api.md", text, StringComparison.Ordinal);
+    Assert.Contains("/agent-prompt.md", text, StringComparison.Ordinal);
+    Assert.Contains("Machine access", text, StringComparison.Ordinal);
+  }
+
+  [Fact]
   public void ThePromptDocumentIsOneFenceTheLandingCanCut()
   {
     // web/src/lib/agentPrompt.ts copies the fenced block of agent-prompt.md, and the landing shows

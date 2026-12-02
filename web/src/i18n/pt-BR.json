@@ -995,8 +995,6 @@
       "agentPromptFailed": "Esta instalação não devolveu o arquivo do prompt.",
       "agentPromptOpen": "Abrir",
       "agentPromptRetry": "Tentar de novo",
-      "agentTokenNote": "Vai precisar de uma credencial. Coloque SI_AGENT_TOKEN no .env antes do primeiro start, ou crie um token de acesso em Configurações → Integrações quando o app já estiver rodando. Um token somente leitura pode olhar e não muda nada.",
-      "agentReferenceNote": "Tudo que uma instalação deixa uma máquina fazer está escrito na referência:",
       "step1Title": "Clonar",
       "step2Title": "Configurar",
       "step3Title": "Rodar",

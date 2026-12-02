@@ -995,8 +995,6 @@
       "agentPromptFailed": "Cette installation n'a pas renvoyé le fichier du prompt.",
       "agentPromptOpen": "L'ouvrir",
       "agentPromptRetry": "Réessayer",
-      "agentTokenNote": "Il lui faudra un identifiant. Mets SI_AGENT_TOKEN dans le .env avant le premier démarrage, ou crée un jeton d'accès dans Paramètres → Intégrations quand l'application tourne. Un jeton en lecture seule peut regarder et ne change rien.",
-      "agentReferenceNote": "Tout ce qu'une installation autorise une machine à faire est écrit dans la référence :",
       "step1Title": "Cloner",
       "step2Title": "Configurer",
       "step3Title": "Lancer",

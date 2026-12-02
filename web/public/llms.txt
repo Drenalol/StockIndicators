@@ -11,8 +11,25 @@
 - [Agent prompt](/agent-prompt.md): the text to paste to an agent that is asked to install and configure an instance.
 - [Indicator catalog](/en/indicators): every indicator the rule builder offers, with its parameters.
 
+## Machine access
+
+An installation is meant to be operated by an agent, not only looked at. `POST /mcp` speaks Model
+Context Protocol over stateless Streamable HTTP - one POST per call, no handshake to lose - and the
+web API takes the same credential in `Authorization: Bearer <token>`. Both transports carry the same
+use cases the operator's browser uses, so an agent can store provider keys, write rules, create and
+pause subscriptions, and read what a rule sees and what it already sent.
+
+- [Agent API](/agent-api.md) is the reference: the tool table with what each tool does and whether it
+  leaves the installation as it found it, the credential and what it does not open, the rule shape in
+  one JSON example, the recipes an installation is actually asked for, and the throttling limits.
+- A credential is a `si_live_...` token. `SI_AGENT_TOKEN` in the environment bootstraps one before a
+  database exists; Settings -> Integrations mints named ones that can be revoked. Only a digest is
+  stored, so a token is shown once, and a token can never mint or revoke tokens.
+- A token marked read-only is refused by every state-changing call, in both transports.
+- The product stays self-hosted either way: no third-party server, no telemetry, and a landing-only
+  instance answers 404 for `/api`, `/mcp`, `/hubs` and `/swagger`.
+
+## Notes
+
 The application runs on the user's own machine, ships no market data of its own and does
 not phone home: quotes come from the provider whose API key the operator configures.
-An operator who wants their agent to run the installation hands it one bearer token; the
-machine surface is the same use cases as the web API, and it refuses state-changing calls
-made with a read-only token.

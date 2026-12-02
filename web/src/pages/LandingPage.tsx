@@ -15,6 +15,7 @@ import { BoostyIcon } from '@/components/BoostyIcon';
 import { GitHubIcon } from '@/components/GitHubIcon';
 import { Logo } from '@/components/Logo';
 import { ExchangeLogo } from '@/components/ExchangeLogo';
+import { JsonCodeBlock } from '@/components/JsonCodeBlock';
 import { SectionToc, type SectionTocItem } from '@/components/SectionToc';
 import AgentInstallPanel from '@/components/AgentInstallPanel';
 import { Button } from '@/components/ui/button';
@@ -400,7 +401,7 @@ export default function LandingPage() {
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{l.agentCard.text}</p>
                   </div>
                 </div>
-                <pre className="flex-1 overflow-x-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed">{AGENT_MCP_SAMPLE}</pre>
+                <JsonCodeBlock code={AGENT_MCP_SAMPLE} className="flex-1" />
               </CardContent>
             </Card>
           </div>

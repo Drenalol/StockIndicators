@@ -11,12 +11,12 @@ namespace StockIndicators.Indicators.Tests;
 public class IndicatorTestsBase
 {
   protected readonly IIndicatorCache IndicatorCache;
-  private readonly ICandleRepository _candleRepository;
+  private readonly CandleRepositoryFixture _candleRepositoryFixture;
 
   protected IndicatorTestsBase(IndicatorCacheFixture indicatorCacheFixture, CandleRepositoryFixture candleRepositoryFixture)
   {
     IndicatorCache = indicatorCacheFixture.IndicatorCache;
-    _candleRepository = candleRepositoryFixture.CandleRepository;
+    _candleRepositoryFixture = candleRepositoryFixture;
   }
 
   protected Task<Candle[]> GetAppleCandlesAsync(TimeFrame timeFrame, DateTime start, DateTime end)
@@ -24,6 +24,6 @@ public class IndicatorTestsBase
     start = DateTime.SpecifyKind(start, DateTimeKind.Utc);
     end = DateTime.SpecifyKind(end, DateTimeKind.Utc);
 
-    return _candleRepository.GetCandlesAsync("BBG000B9XRY4", null, start, end, timeFrame);
+    return _candleRepositoryFixture.GetCandlesAsync("BBG000B9XRY4", timeFrame, start, end);
   }
 }

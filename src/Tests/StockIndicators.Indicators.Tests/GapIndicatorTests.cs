@@ -49,10 +49,9 @@ public class GapIndicatorTests : IndicatorTestsBase
 
   private class ClassData : TheoryData<double, DateTime, DateTime, double>
   {
-    // Anchored to the tail of the fixture dataset: the candle cache materializes a rolling
-    // GetMaxPeriod(Day)-long window ending at UtcNow, so early-2021 windows (the classic
-    // post-hike 6% gap of April 2021) silently fall out of the readable window as the clock
-    // advances - this pair stays reachable as long as the dataset itself is.
+    // The dataset the fixture serves moves with the clock (CandleRepositoryFixture), so any pair of
+    // candles inside it stays readable; this is the 1.38% gap into 2022-04-06 against a 1% threshold,
+    // and the second run of the same candles must see the gap already consumed.
     public ClassData()
     {
       Add(1, new DateTime(2022, 4, 5), new DateTime(2022, 4, 6), 1.376356367789839);

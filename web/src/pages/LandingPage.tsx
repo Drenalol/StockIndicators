@@ -16,9 +16,11 @@ import { GitHubIcon } from '@/components/GitHubIcon';
 import { Logo } from '@/components/Logo';
 import { ExchangeLogo } from '@/components/ExchangeLogo';
 import { SectionToc, type SectionTocItem } from '@/components/SectionToc';
+import AgentInstallPanel from '@/components/AgentInstallPanel';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
@@ -380,32 +382,43 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Install: the whole pitch of a self-hosted product fits into three commands */}
+        {/* Install: two ways in, and the agent one is the way this product prefers to be run */}
         <section id="install" className="scroll-mt-24 border-t">
           <div className="mx-auto w-full max-w-5xl px-4 py-14 md:py-20">
             <h2 className="text-xl font-bold md:text-3xl">{l.install.title}</h2>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground md:text-base">{l.install.subtitle}</p>
-            {/* one command per row: each code block gets the full width and never needs a
-                horizontal scroll on any screen */}
-            <div className="mt-8 grid gap-4">
-              {[
-                { icon: Code2, title: l.install.step1Title, code: l.install.step1Code },
-                { icon: Terminal, title: l.install.step2Title, code: l.install.step2Code },
-                { icon: Zap, title: l.install.step3Title, code: l.install.step3Code },
-              ].map(({ icon: Icon, title, code }, i) => (
-                <Card key={title}>
-                  <CardContent className="flex flex-col gap-3 p-5">
-                    <div className="flex items-center gap-2">
-                      <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
-                      <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <h3 className="text-sm font-semibold md:text-base">{title}</h3>
-                    </div>
-                    <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed">{code}</pre>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">{l.install.openNote}</p>
+            <Tabs defaultValue="agent" className="mt-8">
+              <TabsList aria-label={l.install.title}>
+                <TabsTrigger value="agent">{l.install.agentTab}</TabsTrigger>
+                <TabsTrigger value="manual">{l.install.manualTab}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="agent" className="mt-6">
+                <AgentInstallPanel />
+              </TabsContent>
+              <TabsContent value="manual" className="mt-6">
+                {/* one command per row: each code block gets the full width and never needs a
+                    horizontal scroll on any screen */}
+                <div className="grid gap-4">
+                  {[
+                    { icon: Code2, title: l.install.step1Title, code: l.install.step1Code },
+                    { icon: Terminal, title: l.install.step2Title, code: l.install.step2Code },
+                    { icon: Zap, title: l.install.step3Title, code: l.install.step3Code },
+                  ].map(({ icon: Icon, title, code }, i) => (
+                    <Card key={title}>
+                      <CardContent className="flex flex-col gap-3 p-5">
+                        <div className="flex items-center gap-2">
+                          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+                          <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                          <h3 className="text-sm font-semibold md:text-base">{title}</h3>
+                        </div>
+                        <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed">{code}</pre>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                <p className="mt-4 text-sm text-muted-foreground">{l.install.openNote}</p>
+              </TabsContent>
+            </Tabs>
           </div>
         </section>
 

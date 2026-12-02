@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2, Copy, Send, Plus, Loader2, Languages, ChevronsUpDown, AlertTriangle, Scale, RefreshCw, FileText, LogOut, CircleHelp, Settings2, Database, BellRing, Info } from 'lucide-react';
+import { Trash2, Copy, Send, Plus, Loader2, Languages, ChevronsUpDown, AlertTriangle, Scale, RefreshCw, FileText, LogOut, CircleHelp, Settings2, Database, BellRing, Plug, Info } from 'lucide-react';
 import { account, ApiError } from '@/services/api';
 import { qk } from '@/lib/query';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,10 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useTranslation, getTranslations, SUPPORTED_LOCALES, LOCALE_NAMES, type Locale } from '@/i18n';
 import { getBrowserTimezone, getTimezoneGroups, formatTzLabel } from '@/lib/timezones';
 import { dashboardPrefix } from '@/lib/paths';
+import { copyText } from '@/lib/clipboard';
 import { useLimits } from '@/lib/limits';
 import { GITHUB_URL } from '@/lib/support';
 import { openExternalUrl } from '@/lib/externalLink';
 import ProvidersSection from '@/components/ProvidersSection';
+import IntegrationsSection from '@/components/IntegrationsSection';
 import OnboardingCard from '@/components/OnboardingCard';
 import { useOnboardingState } from '@/hooks/useOnboarding';
 import { useNavigationGuard } from '@/components/layout/NavigationGuardProvider';
@@ -106,7 +108,7 @@ function TouchHintIconButton({
   );
 }
 
-const SETTINGS_TABS = ['general', 'providers', 'notifications', 'about'] as const;
+const SETTINGS_TABS = ['general', 'providers', 'notifications', 'integrations', 'about'] as const;
 type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 /**
@@ -232,10 +234,12 @@ export default function SettingsPage() {
   }, [t, toast]);
 
   const copyLink = useCallback((value: string) => {
-    void navigator.clipboard.writeText(value).then(
-      () => toast({ title: t.settings.telegram.copied }),
-      () => toast({ title: t.settings.telegram.copyFailed, variant: 'destructive' }),
-    );
+    // Through the shared helper: an instance opened over plain HTTP has no clipboard API, and a
+    // TypeError here would swallow the feedback the person is waiting for.
+    void copyText(value).then((ok) => {
+      if (ok) toast({ title: t.settings.telegram.copied });
+      else toast({ title: t.settings.telegram.copyFailed, variant: 'destructive' });
+    });
   }, [t, toast]);
 
   const handleConfirmUnlinkChat = async () => {
@@ -325,6 +329,10 @@ export default function SettingsPage() {
           <TabsTrigger value="notifications">
             <BellRing className="h-5 w-5 shrink-0 md:h-4 md:w-4" aria-hidden="true" />
             <span className="max-w-full truncate">{t.settings.tabs.notifications}</span>
+          </TabsTrigger>
+          <TabsTrigger value="integrations">
+            <Plug className="h-5 w-5 shrink-0 md:h-4 md:w-4" aria-hidden="true" />
+            <span className="max-w-full truncate">{t.settings.tabs.integrations}</span>
           </TabsTrigger>
           <TabsTrigger value="about">
             <Info className="h-5 w-5 shrink-0 md:h-4 md:w-4" aria-hidden="true" />
@@ -510,6 +518,10 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="integrations" forceMount className="space-y-6">
+            <IntegrationsSection />
           </TabsContent>
 
           <TabsContent value="about" forceMount className="space-y-6">

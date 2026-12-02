@@ -61,6 +61,28 @@ public class AgentApiDocumentTests
     Assert.Contains("readOnly", text, StringComparison.Ordinal);
   }
 
+  [Fact]
+  public void ThePromptDocumentIsOneFenceTheLandingCanCut()
+  {
+    // web/src/lib/agentPrompt.ts copies the fenced block of agent-prompt.md, and the landing shows
+    // exactly what it copies. A document whose fences drifted would make the button hand over the
+    // prose around the prompt, or nothing at all, with no error anywhere to read.
+    var path = Path.Combine(FindRepositoryRoot(), "web", "public", "agent-prompt.md");
+    Assert.True(File.Exists(path), $"No agent prompt at {path}");
+
+    var lines = File.ReadAllLines(path);
+    var fences = lines
+      .Select((line, index) => (line, index))
+      .Where(pair => pair.line.Trim().StartsWith("```", StringComparison.Ordinal))
+      .Select(pair => pair.index)
+      .ToList();
+
+    Assert.Equal(2, fences.Count);
+
+    var body = lines[(fences[0] + 1)..fences[1]];
+    Assert.Contains(body, line => line.Contains("Stock Indicators", StringComparison.Ordinal));
+  }
+
   /// <summary>
   /// The rows of the tool table: <c>| `name` | read | summary |</c>, in the order they are written.
   /// </summary>

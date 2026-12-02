@@ -188,8 +188,12 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   (no migration), with `AgentAccess:Token` / `SI_AGENT_TOKEN` as the bootstrap credential. Minting and
   revoking is cookie-only: `Internal/InstallationAuthentication.cs` composes cookie-or-bearer as a
   *policy scheme*, because a default policy seeded with schemes is added to every endpoint that
-  inherits it — a policy naming the cookie would then still accept a token, and a token that mints
+  inherits it - a policy naming the cookie would then still accept a token, and a token that mints
   tokens is not a limited credential. Never name a scheme in the default policy.
+  Settings → Integrations is where a token is born (`IntegrationsSection.tsx`): the secret is shown
+  once, because only its digest is stored, so the create response is the only place it can be copied
+  from - and copying there goes through `lib/clipboard.ts`, since an instance opened over plain HTTP
+  has no clipboard API.
 - Alert images render through headless Chromium against the frontend's `renderer` page
   (`ChartImage` section; `ChartImage:PageHtmlPath` is null in `appsettings.json`, but the
   Dockerfile turns the renderer on with an `ENV` and ships the browser - the published landing

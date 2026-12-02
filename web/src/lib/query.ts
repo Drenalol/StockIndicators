@@ -40,6 +40,10 @@ export const qk = {
   indicatorCatalog: (lang: string) => ['indicator-catalog', lang] as const,
   rulePresets: (lang: string) => ['rule-presets', lang] as const,
   landingExamples: (lang: string) => ['landing-examples', lang] as const,
+  // A static document of the installation itself, read by the landing's agent tab.
+  agentPrompt: ['agent-prompt'] as const,
+  // Machine access (Settings → Integrations): tokens an agent dials this installation with.
+  agentAccess: ['agent-access'] as const,
   indicatorTemplate: (name: string, lang: string) => ['indicator-template', name, lang] as const,
   indicatorExample: (name: string, lang: string) => ['indicator-example', name, lang] as const,
   instruments: (page: number, pageSize: number, search: string, type: string) =>

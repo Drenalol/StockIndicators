@@ -1,4 +1,4 @@
-import type { SubscriptionDto, CreateSubscriptionRequest, IndicatorTemplateDto, IndicatorCatalogDto, JsonPatchOperation, InstrumentDto, InstrumentDetailDto, PaginatedResult, TriggerHistoryDto, SubscriptionSnapshotDto, ChartData, LandingExampleChartDto, NotificationTemplateDto, PushSubscriptionDto, RuleDto, RulePresetDto, CreateRuleRequest, PatchRuleRequest, AuthProfileDto, AuthStatusDto, SiteConfigDto, TelegramChatDto, TelegramLinkDto, SubscriptionListFilters, ProviderDto, SaveProviderRequest, ProviderTestResultDto, OnboardingDto } from '@/types/contracts';
+import type { SubscriptionDto, CreateSubscriptionRequest, IndicatorTemplateDto, IndicatorCatalogDto, JsonPatchOperation, InstrumentDto, InstrumentDetailDto, PaginatedResult, TriggerHistoryDto, SubscriptionSnapshotDto, ChartData, LandingExampleChartDto, NotificationTemplateDto, PushSubscriptionDto, RuleDto, RulePresetDto, CreateRuleRequest, PatchRuleRequest, AuthProfileDto, AuthStatusDto, SiteConfigDto, TelegramChatDto, TelegramLinkDto, SubscriptionListFilters, ProviderDto, SaveProviderRequest, ProviderTestResultDto, OnboardingDto, AgentAccessDto, CreatedAgentTokenDto } from '@/types/contracts';
 
 /**
  * Error types for API requests.
@@ -362,6 +362,14 @@ export const api = {
     request<void>('/onboarding', { method: 'PUT', body: JSON.stringify(body) }),
   testProvider: (code: string, credentials?: Record<string, string>) =>
     request<ProviderTestResultDto>(`/providers/${code}/test`, { method: 'POST', body: JSON.stringify({ credentials }) }),
+
+  // Machine access (Settings → Integrations). Cookie session only: a bearer token is a credential
+  // handed to something unattended, so it must never be able to mint or revoke credentials.
+  getAgentAccess: () => request<AgentAccessDto>('/agent-token'),
+  createAgentToken: (body: { name?: string; readOnly: boolean }) =>
+    request<CreatedAgentTokenDto>('/agent-token', { method: 'POST', body: JSON.stringify(body) }),
+  revokeAgentToken: (id: string) =>
+    request<void>(`/agent-token/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   // Rules (backend route: api/[controller] → api/Rule)
   getRules: () => request<RuleDto[]>('/rule'),

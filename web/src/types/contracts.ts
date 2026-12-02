@@ -483,6 +483,37 @@ export interface ProviderTestResultDto {
   latencyMs: number;
 }
 
+/**
+ * One machine credential (mirrors StockIndicators.Contracts.AgentAccess.AgentTokenDto). The secret
+ * is never here: the installation keeps a SHA-256 digest, so `hint` is all a later read can say.
+ */
+export interface AgentTokenDto {
+  id: string;
+  name: string;
+  hint: string;
+  readOnly: boolean;
+  created: string;
+  lastUsed: string | null;
+}
+
+/** Machine access as a whole: the stored tokens plus whether an environment token is also in play. */
+export interface AgentAccessDto {
+  /** true when any credential exists: an environment token or at least one stored one */
+  enabled: boolean;
+  envTokenConfigured: boolean;
+  envTokenReadOnly: boolean;
+  tokens: AgentTokenDto[];
+}
+
+/** A created credential - the only API response in this product that ever carries a secret. */
+export interface CreatedAgentTokenDto {
+  id: string;
+  name: string;
+  secret: string;
+  readOnly: boolean;
+  created: string;
+}
+
 /** The settings-page guide's dismissal flag (the copy itself is frontend i18n). */
 export interface OnboardingDto {
   hidden: boolean;

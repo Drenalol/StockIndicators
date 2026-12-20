@@ -8,6 +8,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { brandImage, copy, defaultLocale, descriptions, dist, indicators, locales, ogLocale, pageEntries } from './seo-lib.mjs';
+import { pageBody, structuredData } from './seo-body.mjs';
 
 // the same fallback gen-seo-pages.mjs applies (an unset build-arg is an empty string)
 const baseUrl = (process.env.SEO_BASE_URL || copy.baseUrl).replace(/\/+$/, '');
@@ -30,10 +31,21 @@ const tag = (html, selector) => {
   const match = new RegExp(`<meta [^>]*${selector}[^>]*content="([^"]*)"`).exec(html) ??
     new RegExp(`<link [^>]*${selector}[^>]*href="([^"]*)"`).exec(html);
 
-  // the generator escapes every attribute value, so an ampersand arrives as &amp; -
-  // a picture URL (lang=..&v=..) must compare equal to the value it was built from
-  return match ? match[1].replace(/&amp;/g, '&') : null;
+  // the generator escapes every attribute value (seo-lib's esc()), so the reader undoes the
+  // same set: an ampersand arrives as &amp; - a picture URL (lang=..&v=..) must compare equal
+  // to the value it was built from - and a description quoting a phrase arrives as &quot;.
+  // &amp; goes last, or an escaped "&amp;quot;" would be unescaped twice.
+  return match ? match[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : null;
 };
+
+/** The text a crawler that does not run JavaScript reads: the body with scripts and tags gone. */
+const bodyText = (html) => {
+  const body = html.includes('<body') ? html.slice(html.indexOf('<body')) : html;
+
+  return body.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+};
+
+if (!copy.metaDescriptionLength) problems.push('seo/copy.json: metaDescriptionLength is missing, so the search snippet gets the messenger budget again');
 
 for (const page of pages) {
   if (!existsSync(path.join(dist, page.file))) {
@@ -49,6 +61,7 @@ for (const page of pages) {
     ['og:locale', tag(html, 'property="og:locale"'), ogLocale(page.locale)],
     ['canonical', tag(html, 'rel="canonical"'), baseUrl + page.urlPath],
     ['lang', /<html lang="([^"]*)"/.exec(html)?.[1], page.locale],
+    ['<meta description>', tag(html, 'name="description"'), page.metaDescription],
   ];
 
   for (const [what, found, want] of checks) {
@@ -58,6 +71,45 @@ for (const page of pages) {
   if (!html.includes('<meta name="twitter:card"')) problems.push(`${page.file}: twitter:card is missing (Discord shows no picture without it)`);
   if (!html.includes('hreflang="x-default"')) problems.push(`${page.file}: the x-default alternate is missing`);
   if (html.includes('/dashboard')) problems.push(`${page.file}: the page leaks a dashboard path into its preview`);
+
+  if (page.metaDescription.length > (copy.metaDescriptionLength ?? Infinity)) {
+    problems.push(`${page.file}: the search snippet is ${page.metaDescription.length} characters, over the ${copy.metaDescriptionLength} of copy.json`);
+  }
+
+  // What a crawler that does not run JavaScript finds on the page. seo-body.mjs builds both the
+  // body and the JSON-LD and the generator pastes exactly what it returns, so re-running it
+  // here is the whole check: there is no second copy of the expectation to drift from.
+  if (!html.includes(pageBody(page))) problems.push(`${page.file}: the body of seo-body.mjs is not in the page (rebuild: npm run build)`);
+  if ((html.match(/<!--seo:body-->/g) ?? []).length !== 1) problems.push(`${page.file}: the body block is not exactly once - a run appended instead of replacing`);
+
+  const headlines = [...html.matchAll(/<h1[^>]*>/g)];
+
+  if (headlines.length !== 1) problems.push(`${page.file}: ${headlines.length} <h1> elements, a page wants exactly one`);
+
+  const text = bodyText(html);
+
+  if (text.length < 400) problems.push(`${page.file}: ${text.length} characters of text without JavaScript - to a crawler that is an empty page`);
+
+  // The crawl graph rather than a word count: /<locale>/indicators is what makes 35 pages
+  // reachable by following links, and an indicator page linking to nothing is reachable only as
+  // far as sitemap.xml is trusted.
+  const internal = [...html.matchAll(/href="(\/[^"]*)"/g)].map(([, href]) => href).filter((href) => knownPaths.has(href));
+  const reachable = page.kind === 'catalog' ? indicators.length : page.kind === 'indicator' ? 5 : 1;
+
+  if (internal.length < reachable) problems.push(`${page.file}: ${internal.length} internal links, ${reachable} expected - without them the site is a sitemap and not a graph`);
+
+  const jsonld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+
+  if (jsonld.length !== 1) problems.push(`${page.file}: ${jsonld.length} JSON-LD blocks, expected exactly one`);
+  else {
+    try {
+      if (JSON.stringify(JSON.parse(jsonld[0][1])) !== JSON.stringify(structuredData(page, baseUrl))) {
+        problems.push(`${page.file}: the JSON-LD is not what structuredData() builds (rebuild: npm run build)`);
+      }
+    } catch {
+      problems.push(`${page.file}: the JSON-LD does not parse`);
+    }
+  }
 
   // every alternate must name an existing page in its own language: an hreflang pair that
   // points at a path nothing serves is worse than no hreflang at all
@@ -86,6 +138,10 @@ const shell = readPage('index.html');
 
 if (!shell.includes('property="og:image"')) problems.push('index.html: the root shell carries no og:image, a shared "/" previews as text');
 if (shell.includes('rel="canonical"')) problems.push('index.html: the root shell declares a canonical, which would make unrelated URLs duplicates of the landing');
+
+// The root shell deliberately carries no body: it is the document of every unknown path, and
+// a landing copy in it would be a duplicate of the landing rather than a 404 with a hint.
+if (shell.includes('<!--seo:body-->')) problems.push('index.html: the root shell carries a body, which repeats the landing on every unknown path');
 
 const missing = [];
 

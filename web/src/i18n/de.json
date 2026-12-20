@@ -860,6 +860,7 @@
       "title": "Stock Indicators - selbst gehostete Indikator-Alarme",
       "description": "Open-Source-Indikator-Alarme zum Selbsthosten: Regelbäume über 35 Indikatoren, Zustellung per Telegram, Web Push, Discord und Webhooks. Ihre Daten, Ihre API-Keys."
     },
+    "problem": "Du kannst nicht alle Charts gleichzeitig beobachten - wenn du das Signal bemerkst, ist die Bewegung schon passiert.",
     "nav": {
       "language": "Sprache",
       "signIn": "Anmelden",

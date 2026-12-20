@@ -134,6 +134,17 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   route lead back to the localized landing (`AppArea` in `App.tsx`). An unreadable answer means
   the whole product: a self-hosted install is the shape this software exists for, so a failed
   probe may cost a button, never a working dashboard.
+- **Static SEO pages are pages, not only meta.** `web/scripts/gen-seo-pages.mjs` writes one document per
+  locale and route (`dist/<locale>/...`) carrying its own meta block, a real `<body>` inside `#root` and
+  its JSON-LD, all composed by `web/scripts/seo-body.mjs` out of the app's own locale catalogs and
+  `seo/indicator-descriptions.json`: a crawler that does not run JavaScript must find a headline, text and
+  links, and `/<locale>/indicators` is where that crawl graph starts (a body-less shell left 333 pages
+  reachable only through `sitemap.xml`). React (`createRoot`) replaces the static body when the app boots
+  and it says the same thing in the same words, so nothing is shown twice and nothing is translated twice -
+  adding a page language stays "translate the catalog". `npm run check:seo` re-runs `seo-body.mjs` against
+  the built `dist`, so a shell that lost its body, its single `<h1>`, its internal links or its JSON-LD
+  fails the build instead of quietly going empty; `seo/copy.json` keeps two description budgets on purpose
+  (`descriptionLength` for messengers, `metaDescriptionLength` for the search snippet).
 - **Charts** all render through `components/InteractiveChart.tsx` over `lib/chartCore`; a new
   chart surface wraps it instead of drawing its own chart code.
 - **i18n.** Interface texts live in `src/i18n/<locale>.json`; `en.json` is the type source

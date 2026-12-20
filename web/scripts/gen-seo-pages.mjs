@@ -29,6 +29,7 @@ import {
   pageEntries,
   summarize,
 } from './seo-lib.mjs';
+import { pageBody, structuredData } from './seo-body.mjs';
 
 const shellPath = path.join(dist, 'index.html');
 
@@ -74,7 +75,10 @@ if (siteLandingOnly === '1' || siteLandingOnly === '0') {
  * document of every unknown path, and a canonical there would declare unrelated URLs
  * duplicates of the landing.
  */
-function buildPage({ locale, file, urlPath, title, description, image, imageAlt }) {
+// Takes the whole entry (not its fields): seo-body.mjs builds the page's body and its
+// JSON-LD from the same object, and both need the kind and the indicator name too.
+function buildPage(page) {
+  const { locale, file, urlPath, title, description, metaDescription, image, imageAlt } = page;
   const tags = [
     '<meta property="og:type" content="website">',
     `<meta property="og:site_name" content="${esc(copy.siteName)}">`,
@@ -107,6 +111,10 @@ function buildPage({ locale, file, urlPath, title, description, image, imageAlt 
 
     // the language-neutral entry: "/" localizes the visitor by their profile language
     tags.push(`<link rel="alternate" hreflang="x-default" href="${esc(`${baseUrl}/`)}">`);
+
+    // one machine-readable block per page (see seo-body.mjs). "<" is escaped: JSON-LD lives
+    // inside a <script>, and a copy containing a closing tag would otherwise end the block
+    tags.push(`<script type="application/ld+json">${JSON.stringify(structuredData(page, baseUrl)).replace(/</g, '\\u003c')}</script>`);
   }
 
   const rewrite = (html, regexp, replacement, what) => {
@@ -118,15 +126,27 @@ function buildPage({ locale, file, urlPath, title, description, image, imageAlt 
   };
 
   // dropping a previous block first: running this twice on one dist must not double it
-  let html = shell.replace(/<!--seo:generated-->[\s\S]*?<!--seo:end-->/g, '');
+  let html = shell
+    .replace(/<!--seo:generated-->[\s\S]*?<!--seo:end-->/g, '')
+    .replace(/<!--seo:body-->[\s\S]*?<!--seo:end-body-->/g, '');
 
   html = rewrite(html, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`, 'the <title> element');
-  html = rewrite(html, /<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(description)}"`, 'the description meta');
+  // the search snippet gets its own, shorter cut: the messenger budget of og:description made
+  // Google's snippet end mid-sentence on every indicator page
+  html = rewrite(html, /<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(metaDescription ?? description)}"`, 'the description meta');
   html = rewrite(html, /<html lang="[^"]*"/, `<html lang="${locale}"`, 'the html lang attribute');
 
   const block = `\n    <!--seo:generated-->\n    ${tags.join('\n    ')}\n    <!--seo:end-->\n  `;
 
   html = rewrite(html, /<\/head>/, `${block}</head>`, 'the closing head tag');
+
+  // The body a crawler without JavaScript reads, inside the app root: React (createRoot)
+  // replaces it when the SPA boots, so the visitor never sees it twice. The root shell is
+  // built without one on purpose - it is also the document of every unknown path, and a
+  // second copy of the landing there is a duplicate of the landing, not a page.
+  if (urlPath) {
+    html = rewrite(html, /<div id="root"><\/div>/, `<div id="root">${pageBody(page)}</div>`, 'the empty app root');
+  }
 
   const target = path.join(dist, file);
 
@@ -155,11 +175,12 @@ buildPage({
   imageAlt: landingAlt(defaultLocale),
 });
 
-const pages = pageEntries(baseUrl).map((page) => buildPage(page));
+const entries = pageEntries(baseUrl);
+const pages = entries.map((page) => buildPage(page));
 
 // Sanity of the derived set: an indicator with no localized name or description would still
 // produce a page (the catalog copy), but it must never happen silently
-const untranslated = pages.filter((page) => page.kind === 'indicator' && !indicatorDescription(page.name, page.locale));
+const untranslated = entries.filter((page) => page.kind === 'indicator' && !indicatorDescription(page.name, page.locale));
 
 if (untranslated.length > 0) {
   const sample = [...new Set(untranslated.map((page) => page.name))].join(', ');

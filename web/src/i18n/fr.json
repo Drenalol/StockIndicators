@@ -860,6 +860,7 @@
       "title": "Stock Indicators - alertes d'indicateurs auto-hébergées",
       "description": "Alertes d'indicateurs open source auto-hébergées : arbres de règles sur 35 indicateurs, livraison par Telegram, web push, Discord et webhooks. Vos données, vos clés API."
     },
+    "problem": "Tu ne peux pas surveiller tous les graphiques à la fois : quand tu remarques le signal, le mouvement est déjà passé.",
     "nav": {
       "language": "Langue",
       "signIn": "Se connecter",

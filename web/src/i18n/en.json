@@ -860,6 +860,7 @@
       "title": "Stock Indicators - self-hosted indicator alerts",
       "description": "Open-source indicator alerts you host yourself: rule trees on 35 indicators, delivery to Telegram, web push, Discord and webhooks. Your data, your API keys."
     },
+    "problem": "You cannot watch every chart at once, and by the time you notice a signal the move has already happened.",
     "nav": {
       "language": "Language",
       "signIn": "Sign in",

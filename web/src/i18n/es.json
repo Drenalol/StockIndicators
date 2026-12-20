@@ -860,6 +860,7 @@
       "title": "Stock Indicators - alertas de indicadores autoalojados",
       "description": "Alertas de indicadores de código abierto que alojas tú: árboles de reglas sobre 35 indicadores, entrega por Telegram, web push, Discord y webhooks. Tus datos, tus claves API."
     },
+    "problem": "No puedes vigilar todos los gráficos a la vez: cuando te das cuenta de la señal, el movimiento ya ha ocurrido.",
     "nav": {
       "language": "Idioma",
       "signIn": "Entrar",

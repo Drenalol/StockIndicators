@@ -860,6 +860,7 @@
       "title": "Stock Indicators - alertas de indicadores auto-hospedados",
       "description": "Alertas de indicadores open source que você mesmo hospeda: árvores de regras sobre 35 indicadores, entrega por Telegram, web push, Discord e webhooks. Seus dados, suas chaves de API."
     },
+    "problem": "Você não consegue acompanhar todos os gráficos ao mesmo tempo: quando percebe o sinal, o movimento já aconteceu.",
     "nav": {
       "language": "Idioma",
       "signIn": "Entrar",

@@ -5,6 +5,10 @@
   "baseUrl": "http://localhost:5173",
   "_baseUrl_comment": "Where this instance is reachable from the outside; it is baked into canonical/hreflang/og:url and sitemap.xml by scripts/gen-seo-pages.mjs. Set SEO_BASE_URL when building for a real domain and leave this default for local work.",
   "titleSuffix": " - Stock Indicators",
+  "_repository_comment": "Where the source lives; it goes into the JSON-LD of the static pages as codeRepository/sameAs. A deployment that publishes a fork changes this one line.",
+  "repository": "https://github.com/Drenalol/StockIndicators",
+  "_metaDescriptionLength_comment": "Two budgets, because two consumers: og:description is what a messenger shows (two or three lines, cut by the client, so we cut it ourselves), while <meta name=\"description\"> is what Google shows in the snippet and truncates around 155 characters. One budget for both made the search snippet end mid-sentence.",
+  "metaDescriptionLength": 155,
   "brandImage": "/og/brand.png",
   "_ogLocale_comment": "Open Graph wants a locale_Country form (the language alone is accepted but the spec's form is this one).",
   "locales": {

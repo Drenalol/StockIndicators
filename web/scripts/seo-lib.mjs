@@ -25,9 +25,29 @@ export const readArray = (relative, marker) => {
   return [...match[1].matchAll(/'([^']+)'/g)].map((found) => found[1]);
 };
 
+/**
+ * Reads a string-valued object literal out of an app source file, the sibling of readArray
+ * for the same reason: the indicator -> category mapping is a presentation concern of the
+ * app (INDICATOR_CATEGORIES drives the card badges), and a copy here would drift from it.
+ */
+export const readCategories = (relative, marker) => {
+  const match = new RegExp(`${marker}[^=]*=\\s*\\{([\\s\\S]*?)\\}`).exec(read(relative));
+
+  if (!match) throw new Error(`${relative}: ${marker} not found`);
+
+  return Object.fromEntries([...match[1].matchAll(/(\w+):\s*'([^']+)'/g)].map(([, name, category]) => [name, category]));
+};
+
 export const copy = JSON.parse(read(path.join('seo', 'copy.json')));
 export const locales = readArray(path.join('src', 'i18n', 'types.ts'), 'SUPPORTED_LOCALES');
 export const indicators = readArray(path.join('src', 'i18n', 'indicatorTranslations.ts'), 'KNOWN_INDICATORS');
+export const categories = readCategories(path.join('src', 'i18n', 'indicatorTranslations.ts'), 'INDICATOR_CATEGORIES');
+
+/** Mirrors getIndicatorCategory's fallback: an indicator the mapping does not know yet is a trend. */
+export const categoryOf = (name) => categories[name] ?? 'trend';
+
+/** <meta name="description"> budget; falls back to the messenger one for an old copy.json. */
+export const metaBudget = copy.metaDescriptionLength ?? copy.descriptionLength;
 
 /** The description snapshot; missing file is not fatal: the pages fall back to catalog copy. */
 export const descriptions = (() => {
@@ -53,15 +73,18 @@ export const esc = (value) =>
  * og:description is shown in two or three lines and cut by the client without a sign, so
  * the cut happens here, on a word boundary. Newlines would break the attribute's shape.
  */
-export const summarize = (text) => {
+export const summarize = (text, budget = copy.descriptionLength) => {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
-  const budget = copy.descriptionLength;
 
   if (flat.length <= budget) return flat;
 
-  const cut = flat.lastIndexOf(' ', budget);
+  // budget - 1: the sign is part of the budget, and a cut at the budget itself made every
+  // truncated description one character longer than the number it was cut to
+  const cut = flat.lastIndexOf(' ', budget - 1);
 
-  return `${flat.slice(0, cut > 0 ? cut : budget).replace(/[,;:.]$/, '')}…`;
+  // the cut lands on a word boundary, so it can end on a separator the sentence was using
+  // ("below 30 - oversold" -> "below 30 -"); the sign must not hang off one
+  return `${flat.slice(0, cut > 0 ? cut : budget).replace(/\s*[,;:.-]$/, '')}…`;
 };
 
 /**
@@ -74,6 +97,9 @@ export const indicatorTitle = (name, locale) => {
 
   return localized === name ? name : `${localized} | ${name}`;
 };
+
+/** The localized name alone: the <title> wants the wire abbreviation after it, schema.org wants it in alternateName. */
+export const indicatorName = (name, locale) => i18n[locale].indicators.names?.[name] ?? name;
 
 /** The locale's og:locale code (Open Graph wants the locale_Country form). */
 export const ogLocale = (locale) => copy.locales[locale]?.ogLocale ?? locale;
@@ -147,6 +173,7 @@ export const pageEntries = (baseUrl) => {
       urlPath: `/${locale}`,
       title: t.landing.seo.title,
       description: summarize(t.landing.seo.description),
+      metaDescription: summarize(t.landing.seo.description, metaBudget),
       image: landingImage(baseUrl, locale),
       imageAlt: landingAlt(locale),
     });
@@ -158,11 +185,16 @@ export const pageEntries = (baseUrl) => {
       urlPath: `/${locale}/indicators`,
       title: `${t.indicators.title}${copy.titleSuffix}`,
       description: summarize(t.indicators.publicHint),
+      metaDescription: summarize(t.indicators.publicHint, metaBudget),
       image: landingImage(baseUrl, locale),
       imageAlt: landingAlt(locale),
     });
 
     for (const name of indicators) {
+      // an indicator the snapshot does not know yet (added after the last "npm run
+      // sync:seo") still gets a page: the catalog hint says what the page is
+      const hint = indicatorDescription(name, locale) || t.indicators.publicHint;
+
       pages.push({
         kind: 'indicator',
         locale,
@@ -170,9 +202,8 @@ export const pageEntries = (baseUrl) => {
         file: `${locale}/indicators/${name}/index.html`,
         urlPath: `/${locale}/indicators/${name}`,
         title: `${indicatorTitle(name, locale)}${copy.titleSuffix}`,
-        // an indicator the snapshot does not know yet (added after the last "npm run
-        // sync:seo") still gets a page: the catalog hint says what the page is
-        description: summarize(indicatorDescription(name, locale) || t.indicators.publicHint),
+        description: summarize(hint),
+        metaDescription: summarize(hint, metaBudget),
         image: indicatorImage(baseUrl, name, locale),
         imageAlt: indicatorAlt(locale),
       });

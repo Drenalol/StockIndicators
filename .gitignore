@@ -34,6 +34,10 @@ web/certs/
 *.sln.DotSettings.user
 .DS_Store
 
+# Which pages the last publish notified IndexNow about (packaging/indexnow.mjs); it is per
+# deployment, not per checkout, and it is what makes the next ping a diff
+packaging/.indexnow-state.json
+
 # Logs and tool caches
 logs/
 *.log

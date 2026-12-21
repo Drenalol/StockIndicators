@@ -240,6 +240,16 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   Syntax traps of that file: a `map` key must be quoted or nginx reads its parentheses as its own,
   `//` is not a comment, and inside double quotes nginx drops the backslash of an unknown escape - so
   `\s` in a pattern silently becomes `s*` and matches nothing; write `[[:space:]]`.
+- **IndexNow is a publish step, never a replacement for the sitemap**: `SI_INDEXNOW_KEY` in the
+  gitignored deploy env makes `deploy-landing.sh` stage `web/dist/<key>.txt` (the ownership proof the
+  engines fetch from the site root, so it must travel inside the bundle - a file written on the server
+  would be deleted by the next `rsync --delete`) and, once the site is verified live, POST the *changed*
+  pages to `api.indexnow.org`, which shares them with Bing, Yandex, Seznam and Naver - and not Google,
+  which ignores the protocol. `packaging/indexnow.mjs` fingerprints the built pages with the picture
+  stamp normalized away and keeps the last accepted set in the gitignored
+  `packaging/.indexnow-state.json`: Yandex asks to report only added or changed URLs, and without the
+  normalization every publish would claim all 333 pages are new because the `og-version` stamp moved.
+  An unset key keeps the step silent - the right answer for a self-hosted install that notifies nobody.
 - **Public-site mode** (`PublicSite:LandingOnly`, how the project's own landing is published):
   `Program.cs` registers `AddPublicSite` instead of the application, so no session, database,
   provider, hub or scheduler exists to be reached, and `PublicSiteGate` answers every other

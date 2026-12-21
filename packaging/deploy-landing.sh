@@ -47,6 +47,11 @@ echo "deploy-landing: building the frontend (SEO_BASE_URL=$SI_SEO_BASE_URL)"
 (cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" SITE_LANDING_ONLY=1 npm run build >/dev/null)
 (cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" npm run check:seo)
 
+# The IndexNow proof has to travel inside the bundle: the engines fetch it from the site root, which
+# is the directory the next rsync mirrors, so a file written on the server would be deleted by the
+# publish that follows. An unset key makes this a no-op.
+(cd "$root" && SI_INDEXNOW_KEY="${SI_INDEXNOW_KEY:-}" node packaging/indexnow.mjs stage)
+
 echo "deploy-landing: publishing the API for linux-x64"
 dotnet publish "$root/src/StockIndicators.API" -c Release -o "$publish" -p:PlaywrightPlatform=linux-x64 -v q --nologo
 
@@ -92,3 +97,10 @@ if [[ $(curl -s -m 60 -o /dev/null -w '%{http_code}' "$SI_SEO_BASE_URL/api/share
 fi
 
 echo "deploy-landing: $SI_DEPLOY_SERVICE is live and the link-preview picture renders"
+
+# A notification is not the publish: the site is live and sitemap.xml carries every page whatever
+# the engines answer, so a refused ping is reported and retried by the next publish (the state file
+# only advances over what was actually accepted).
+if ! (cd "$root" && SI_INDEXNOW_KEY="${SI_INDEXNOW_KEY:-}" SI_SEO_BASE_URL="$SI_SEO_BASE_URL" node packaging/indexnow.mjs ping); then
+  echo "deploy-landing: the IndexNow notification did not go through - the pages are reported again by the next publish" >&2
+fi

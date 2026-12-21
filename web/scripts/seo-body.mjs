@@ -206,3 +206,56 @@ export const structuredData = (page, base) => {
     ],
   };
 };
+
+/**
+ * The whole document for an address that is not a page: nginx answers it with the 404 status under
+ * the indicator prefix (see packaging/nginx.stockindicators.conf). It is a file of its own and
+ * deliberately standalone - a dead end has to speak without the app bundle, and a shell answering
+ * there is exactly how a soft 404 begins: the crawler is handed a document that looks like content.
+ *
+ * The words are the app's own `notFound` route copy, so the message at a mistyped address is the
+ * message the SPA itself shows at one - no new strings, no ninth locale left behind. Which language
+ * answers is nginx's choice from Accept-Language; the document then links the two pages that exist
+ * in that language and the catalog of every other one, so a visitor who landed in a language they
+ * did not ask for still has a way in.
+ *
+ * noindex, and never a canonical: this is a status, not a page, and an error document that reaches
+ * an index (an edge answering it 200) teaches nothing the real pages do not already say.
+ */
+export const notFoundPage = (locale) => {
+  const t = i18n[locale].notFound;
+  const languages = locales.map((other) => link(`/${other}/indicators`, `${other}: ${i18n[other].nav.indicators}`));
+
+  return [
+    '<!doctype html>',
+    `<html lang="${locale}">`,
+    '<head>',
+    '  <meta charset="utf-8">',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    // no og:* block on purpose: nobody shares a dead address, and a card for one is a picture of the
+    // words "page not found"
+    '  <meta name="robots" content="noindex">',
+    `  <title>${esc(t.title)}${esc(copy.titleSuffix)}</title>`,
+    `  <meta name="description" content="${esc(t.description)}">`,
+    // the palette stays the browser's: color-scheme alone gives a light page to a light browser and a
+    // dark one to a dark browser, and an error page inventing a brand colour is not worth the drift
+    '  <style>',
+    '    :root { color-scheme: light dark }',
+    '    body { margin: 0; padding: 3rem 1.25rem; max-width: 42rem; font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }',
+    '    h1 { font-size: 1.6rem; margin: 0 0 .5rem }',
+    '    p { margin: 0 0 1rem }',
+    '    nav { margin-top: 2rem; font-size: .9rem }',
+    '  </style>',
+    '</head>',
+    '<body>',
+    '<main>',
+    `  <h1>${esc(t.title)}</h1>`,
+    `  <p>${esc(t.description)}</p>`,
+    `  <p>${link(`/${locale}`, t.backHome)} \u00b7 ${link(`/${locale}/indicators`, i18n[locale].indicators.title)}</p>`,
+    `  <nav>${languages.join(' \u00b7 ')}</nav>`,
+    '</main>',
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+};

@@ -224,6 +224,22 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   and the service's env file must keep `ChartImage__PageHtmlPath` (`appsettings.json` ships it
   null, only the Dockerfile's ENV sets it); the script enforces both and verifies the picture
   after the restart.
+- **The landing's nginx rules are product files too**: `packaging/nginx.stockindicators.conf` is the
+  file the host runs at `/etc/nginx/sites-available/stockindicators`; installing a change is copy →
+  `nginx -t` → `systemctl reload nginx`, and a reload of a config that fails the test leaves the old
+  one in place (done that way, not learned later). Two of its rules serve the index rather than the app.
+  An unknown `/<locale>/indicators/...` URL answers a real 404 with one of the localized documents
+  `gen-seo-pages.mjs` writes into `dist/404/` (`notFoundPage()`, built from the app's own `notFound`
+  copy, noindex, never a canonical), the language chosen by a `map` - and that map has to anchor on the
+  request's *first* language tag, because nginx scans map regexes in declaration order, so "matches
+  anywhere in the header" would answer `uk,ru` by which line comes first in the file instead of by what
+  the visitor asked for. The SPA shell at those URLs was a soft 404 with 333 crawled pages pointing into
+  it. Everywhere else the shell stays: `/dashboard` links from notifications and unknown paths belong to
+  the router, which leads them to the landing. HTML carries `Cache-Control: no-cache` (revalidate, cheap:
+  a static file answers `If-Modified-Since` with 304), so a deploy is never hidden behind an edge cache.
+  Syntax traps of that file: a `map` key must be quoted or nginx reads its parentheses as its own,
+  `//` is not a comment, and inside double quotes nginx drops the backslash of an unknown escape - so
+  `\s` in a pattern silently becomes `s*` and matches nothing; write `[[:space:]]`.
 - **Public-site mode** (`PublicSite:LandingOnly`, how the project's own landing is published):
   `Program.cs` registers `AddPublicSite` instead of the application, so no session, database,
   provider, hub or scheduler exists to be reached, and `PublicSiteGate` answers every other

@@ -7,8 +7,8 @@
 // against a production dist to catch a build that shipped a page without a preview.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { brandImage, copy, defaultLocale, descriptions, dist, indicators, locales, ogLocale, pageEntries } from './seo-lib.mjs';
-import { pageBody, structuredData } from './seo-body.mjs';
+import { brandImage, copy, defaultLocale, descriptions, dist, i18n, indicators, locales, ogLocale, pageEntries } from './seo-lib.mjs';
+import { notFoundPage, pageBody, structuredData } from './seo-body.mjs';
 
 // the same fallback gen-seo-pages.mjs applies (an unset build-arg is an empty string)
 const baseUrl = (process.env.SEO_BASE_URL || copy.baseUrl).replace(/\/+$/, '');
@@ -149,6 +149,34 @@ if (shell.includes('rel="canonical"')) problems.push('index.html: the root shell
 // a landing copy in it would be a duplicate of the landing rather than a 404 with a hint.
 if (shell.includes('<!--seo:body-->')) problems.push('index.html: the root shell carries a body, which repeats the landing on every unknown path');
 
+// The not-found documents. nginx answers an unknown indicator URL with one of these and the 404
+// status, which is what keeps 333 crawlable pages from turning into a soft-404 report; the SPA shell
+// there would look like content to a crawler. The same rule as everywhere else in this file: the
+// document is compared with what the code under check builds, so a hand-edited dist cannot pass.
+for (const locale of locales) {
+  const file = `404/${locale}.html`;
+
+  if (!existsSync(path.join(dist, file))) {
+    problems.push(`${file}: the not-found document is missing (rebuild: npm run build)`);
+    continue;
+  }
+
+  const html = readPage(file);
+  const text = bodyText(html);
+
+  if (html !== notFoundPage(locale)) problems.push(`${file}: is not what notFoundPage() builds (rebuild: npm run build)`);
+  if (!text.includes(i18n[locale].notFound.title)) problems.push(`${file}: does not say "not found" in ${locale} - a crawler and a person both read a wall`);
+  if (!html.includes('<meta name="robots" content="noindex"')) problems.push(`${file}: an error document that can be indexed`);
+  if (html.includes('rel="canonical"')) problems.push(`${file}: a not-found document declares a canonical, which would make every dead address a duplicate`);
+
+  const links = [...html.matchAll(/href="(\/[^"]*)"/g)].map(([, href]) => href);
+
+  for (const href of [`/${locale}`, `/${locale}/indicators`]) {
+    if (!links.includes(href)) problems.push(`${file}: does not link ${href} - an error page with no way in is a wall`);
+    if (!knownPaths.has(href)) problems.push(`${file}: links ${href}, which is no page`);
+  }
+}
+
 const missing = [];
 
 for (const locale of locales) {
@@ -171,6 +199,7 @@ if (!existsSync(sitemapPath)) {
 
   if (unlisted.length > 0) problems.push(`sitemap.xml: ${unlisted.length} pages are not listed (first: ${unlisted[0]})`);
   if (sitemap.includes(`${baseUrl}/<`)) problems.push('sitemap.xml: a malformed url slipped in');
+  if (sitemap.includes('/404/')) problems.push('sitemap.xml: a not-found document is listed, and a crawler will fetch it as a page');
 }
 
 // The fallback pictures. No page points at them any more (every picture is rendered by the

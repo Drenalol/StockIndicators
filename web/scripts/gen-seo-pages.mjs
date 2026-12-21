@@ -29,7 +29,7 @@ import {
   pageEntries,
   summarize,
 } from './seo-lib.mjs';
-import { pageBody, structuredData } from './seo-body.mjs';
+import { notFoundPage, pageBody, structuredData } from './seo-body.mjs';
 
 const shellPath = path.join(dist, 'index.html');
 
@@ -200,5 +200,15 @@ writeFileSync(
     .map((url) => `  <url><loc>${esc(baseUrl + url)}</loc></url>`)
     .join('\n')}\n</urlset>\n`,
 );
+
+// The documents a real 404 is answered with (packaging/nginx.stockindicators.conf): one per locale,
+// because the person who mistyped an address deserves the apology in their own language. They are not
+// pages - no canonical, no sitemap entry, noindex - so they live outside the generated set above.
+for (const locale of locales) {
+  const target = path.join(dist, '404', `${locale}.html`);
+
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, notFoundPage(locale));
+}
 
 console.log(`seo: ${pages.length + 1} pages (${locales.length} locales x ${pages.length / locales.length} routes), sitemap.xml with ${urls.length} urls, base ${baseUrl}`);

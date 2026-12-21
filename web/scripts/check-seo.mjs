@@ -38,11 +38,17 @@ const tag = (html, selector) => {
   return match ? match[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : null;
 };
 
-/** The text a crawler that does not run JavaScript reads: the body with scripts and tags gone. */
+/** The text a crawler that does not run JavaScript reads: the body with scripts, styles and tags gone. */
 const bodyText = (html) => {
   const body = html.includes('<body') ? html.slice(html.indexOf('<body')) : html;
 
-  return body.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  // Styles go with scripts: the page carries an inline rule to keep the static body unpainted until
+  // the app mounts, and its CSS would otherwise be counted as prose the reader can see.
+  return body
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 };
 
 if (!copy.metaDescriptionLength) problems.push('seo/copy.json: metaDescriptionLength is missing, so the search snippet gets the messenger budget again');

@@ -149,7 +149,12 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   `npm run check:seo` re-runs `seo-body.mjs` against
   the built `dist`, so a shell that lost its body, its single `<h1>`, its internal links or its JSON-LD
   fails the build instead of quietly going empty; `seo/copy.json` keeps two description budgets on purpose
-  (`descriptionLength` for messengers, `metaDescriptionLength` for the search snippet).
+  (`descriptionLength` for messengers, `metaDescriptionLength` for the search snippet). With `SEO_LASTMOD=1`
+  (set by the landing publish, never by a container build) the sitemap also carries the newest commit date
+  among the files whose *words* the page is made of - never the build time and never the generator's own
+  files, because a date that re-dates all 333 pages on a tooling commit teaches the crawler to ignore the
+  field; an unknown date is omitted rather than guessed. `check:seo` recomputes them and, with the flag
+  off, requires them to be absent.
 - **Charts** all render through `components/InteractiveChart.tsx` over `lib/chartCore`; a new
   chart surface wraps it instead of drawing its own chart code.
 - **i18n.** Interface texts live in `src/i18n/<locale>.json`; `en.json` is the type source

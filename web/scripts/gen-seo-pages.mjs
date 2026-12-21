@@ -24,9 +24,11 @@ import {
   indicatorDescription,
   landingAlt,
   landingImage,
+  lastmod,
   locales,
   ogLocale,
   pageEntries,
+  pageSources,
   summarize,
 } from './seo-lib.mjs';
 import { notFoundPage, pageBody, structuredData } from './seo-body.mjs';
@@ -189,15 +191,26 @@ if (untranslated.length > 0) {
   console.warn(`seo: ${untranslated.length} indicator pages fall back to the English hint (indicators: ${sample}; locales: ${missing}) - "npm run sync:seo" refreshes the snapshot`);
 }
 
-// A plain <loc> list: the language alternates are declared in the pages themselves
-// (rel=alternate in the head), repeating all of them per URL here would only multiply the
-// size. The generated pages are listed, "/" is not - it is a redirect, not a page.
+// A <loc> list, the language alternates left to the pages themselves (rel=alternate in the head) -
+// repeating them per URL here would only multiply the size. The generated pages are listed, "/" is
+// not: it is a redirect, not a page.
+//
+// SEO_LASTMOD=1 adds <lastmod>, and the only defensible date for a generated page is the commit that
+// changed what the page says - never the build time, which would call 333 byte-identical pages fresh
+// and teach the crawler to ignore the field (see lastmod in seo-lib.mjs). Unset, the field is absent:
+// a container with a shallow checkout cannot know the dates, and a wrong date is worse than none.
 const urls = pages.map((file) => `/${file.replace(/index\.html$/, '')}`.replace(/\/$/, ''));
+const withLastmod = process.env.SEO_LASTMOD === '1';
+const stamps = new Map(entries.map((entry) => [entry.urlPath, withLastmod ? lastmod(pageSources(entry)) : null]));
 
 writeFileSync(
   path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((url) => `  <url><loc>${esc(baseUrl + url)}</loc></url>`)
+    .map((url) => {
+      const stamp = stamps.get(url);
+
+      return `  <url><loc>${esc(baseUrl + url)}</loc>${stamp ? `<lastmod>${stamp}</lastmod>` : ''}</url>`;
+    })
     .join('\n')}\n</urlset>\n`,
 );
 

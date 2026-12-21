@@ -44,8 +44,11 @@ echo "deploy-landing: building the frontend (SEO_BASE_URL=$SI_SEO_BASE_URL)"
 [[ -d $root/web/node_modules ]] || (cd "$root/web" && npm ci --no-audit --no-fund)
 # SITE_LANDING_ONLY: nginx serves these shells, so the backend's runtime stamp never reaches
 # them - the landing build bakes landingOnly=true into every shell instead (gen-seo-pages).
-(cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" SITE_LANDING_ONLY=1 npm run build >/dev/null)
-(cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" npm run check:seo)
+# SEO_LASTMOD: the published landing is the one build that runs from a real checkout, so it is the one
+# that can say when a page's text last changed (web/scripts/seo-lib.mjs). Without it the sitemap stays
+# a plain <loc> list, which is the honest answer for a container with a shallow history.
+(cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" SITE_LANDING_ONLY=1 SEO_LASTMOD=1 npm run build >/dev/null)
+(cd "$root/web" && SEO_BASE_URL="$SI_SEO_BASE_URL" SEO_LASTMOD=1 npm run check:seo)
 
 # The IndexNow proof has to travel inside the bundle: the engines fetch it from the site root, which
 # is the directory the next rsync mirrors, so a file written on the server would be deleted by the

@@ -2,6 +2,7 @@
 // link-preview pages, check-seo.mjs verifies them, sync-seo-descriptions.mjs refreshes the
 // indicator description snapshot). Kept in one place so the three of them cannot disagree
 // about what the set of pages is.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -211,4 +212,47 @@ export const pageEntries = (baseUrl) => {
   }
 
   return pages;
+};
+
+/**
+ * The files whose words this page is made of, relative to web/. Not "everything the build reads".
+ *
+ * The answer is used as the page's last-modified date, and the field means "when the content last
+ * changed substantially". So the generator is deliberately out of the set: refactoring the code that
+ * composes a page changes its markup, not what it says, and a field that re-dates all 333 pages on
+ * every tooling commit tells the crawler the same lie as a build-time clock. Asset names and the
+ * picture stamp are out for the same reason - they move on every build and say nothing about words.
+ * What stays is exactly what a translator, a copy editor or "npm run sync:seo" touches.
+ */
+export const pageSources = (page) => [
+  `src/i18n/${page.locale}.json`,
+  'seo/copy.json',
+  ...(page.kind === 'landing' ? [] : ['seo/indicator-descriptions.json']),
+];
+
+/**
+ * The newest commit date among the given files, as YYYY-MM-DD, or null when it cannot be known.
+ *
+ * Null is the point of the function rather than an edge case. A date the crawler can catch lying is
+ * worse than no date: it learns to ignore the field for the whole host. So a build without git, a
+ * shallow checkout that has never seen the file, or a working tree with uncommitted edits in one of
+ * these files all answer null, and the sitemap drops <lastmod> for that page instead of guessing
+ * "today" from the clock or the build time.
+ */
+export const lastmod = (files) => {
+  const git = (args) => {
+    try {
+      return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+    } catch {
+      return '';
+    }
+  };
+
+  // an uncommitted source is content newer than any commit, and its real date is unknowable
+  if (git(['status', '--porcelain', '--', ...files]) !== '') return null;
+
+  const stamp = git(['log', '-1', '--format=%cI', '--', ...files]);
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(stamp);
+
+  return match ? match[1] : null;
 };

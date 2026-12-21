@@ -7,7 +7,7 @@
 // against a production dist to catch a build that shipped a page without a preview.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { brandImage, copy, defaultLocale, descriptions, dist, i18n, indicators, locales, ogLocale, pageEntries } from './seo-lib.mjs';
+import { brandImage, copy, defaultLocale, descriptions, dist, i18n, indicators, lastmod, locales, ogLocale, pageEntries, pageSources } from './seo-lib.mjs';
 import { notFoundPage, pageBody, structuredData } from './seo-body.mjs';
 
 // the same fallback gen-seo-pages.mjs applies (an unset build-arg is an empty string)
@@ -200,6 +200,24 @@ if (!existsSync(sitemapPath)) {
   if (unlisted.length > 0) problems.push(`sitemap.xml: ${unlisted.length} pages are not listed (first: ${unlisted[0]})`);
   if (sitemap.includes(`${baseUrl}/<`)) problems.push('sitemap.xml: a malformed url slipped in');
   if (sitemap.includes('/404/')) problems.push('sitemap.xml: a not-found document is listed, and a crawler will fetch it as a page');
+
+  // The dates are computed, not pasted, so the same rule as everywhere else in this file applies:
+  // recompute and compare. SEO_LASTMOD off means the field must be absent - a sitemap left behind by
+  // a build that stamped dates would otherwise keep claiming them long after they stopped being true.
+  const wantLastmod = process.env.SEO_LASTMOD === '1';
+
+  for (const page of pages) {
+    const stamp = wantLastmod ? lastmod(pageSources(page)) : null;
+    const entry = new RegExp(`<loc>.*${page.urlPath.replace(/[/\\-]/g, (c) => '\\' + c)}</loc>(<lastmod>[^<]*</lastmod>)?</url>`).exec(sitemap);
+
+    if (!entry) continue;
+
+    const found = entry[1]?.replace(/<\/?lastmod>/g, '') ?? null;
+
+    if (found !== stamp) {
+      problems.push(`sitemap.xml: ${page.urlPath} carries lastmod ${JSON.stringify(found)}, expected ${JSON.stringify(stamp)}`);
+    }
+  }
 }
 
 // The fallback pictures. No page points at them any more (every picture is rendered by the

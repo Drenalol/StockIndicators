@@ -139,9 +139,14 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   its JSON-LD, all composed by `web/scripts/seo-body.mjs` out of the app's own locale catalogs and
   `seo/indicator-descriptions.json`: a crawler that does not run JavaScript must find a headline, text and
   links, and `/<locale>/indicators` is where that crawl graph starts (a body-less shell left 333 pages
-  reachable only through `sitemap.xml`). React (`createRoot`) replaces the static body when the app boots
-  and it says the same thing in the same words, so nothing is shown twice and nothing is translated twice -
-  adding a page language stays "translate the catalog". `npm run check:seo` re-runs `seo-body.mjs` against
+  reachable only through `sitemap.xml`). React (`createRoot`) replaces it when the app boots and paints the
+  same words, so nothing is translated twice - adding a page language stays "translate the catalog". The block
+  is wrapped in `.si-seo-body` and hidden by an inline `<style>` with a `<noscript>` that shows it again: plain
+  HTML in the document paints before React mounts, so an ungated body flashes a column of unstyled text on
+  every reload (measured against a build with the gate removed - the difference is a wall of text versus a
+  blank screen). Hiding costs nothing the crawler had: the rendered document never contained the block, React
+  replaced it anyway, and the source a fetcher without JavaScript reads keeps every word.
+  `npm run check:seo` re-runs `seo-body.mjs` against
   the built `dist`, so a shell that lost its body, its single `<h1>`, its internal links or its JSON-LD
   fails the build instead of quietly going empty; `seo/copy.json` keeps two description budgets on purpose
   (`descriptionLength` for messengers, `metaDescriptionLength` for the search snippet).

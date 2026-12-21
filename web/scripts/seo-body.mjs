@@ -101,12 +101,28 @@ const indicatorBody = (page) => {
   ].join('\n');
 };
 
-/** The whole block, markers included, exactly as it goes inside <div id="root">. */
+/**
+ * The whole block, markers included, exactly as it goes inside <div id="root">.
+ *
+ * Hidden while the app boots, shown again by <noscript>. The reason is honest: this is plain
+ * HTML in the document, so without the style a person reloading the page read a column of
+ * unstyled words for the few hundred milliseconds before React mounted, and those words then
+ * jumped into the real layout.
+ *
+ * Hiding costs the crawler nothing it had. React replaces this content on mount either way, so
+ * the rendered document - the one Google's renderer sees - never contained it in any case. What
+ * a fetcher that does not run JavaScript reads is the source, and the source keeps every word.
+ * <noscript> is what keeps the text for a visitor who turned JavaScript off: the one audience
+ * that never gets the SPA to replace it with, and it is the legitimate mechanism for that, not
+ * a user-agent guess.
+ */
 export const pageBody = (page) => {
   const inner = page.kind === 'landing' ? landingBody(page.locale) : page.kind === 'catalog' ? catalogBody(page.locale) : indicatorBody(page);
   const nav = page.kind === 'landing' ? '' : `${trail(page, page.kind === 'indicator' ? indicatorTitle(page.name, page.locale) : '')}\n`;
 
-  return `\n    ${bodyStart}\n    <main>\n${nav}${inner}\n    </main>\n    ${bodyEnd}\n  `;
+  const gated = '<style>.si-seo-body{display:none}</style>\n    <noscript><style>.si-seo-body{display:block}</style></noscript>';
+
+  return `\n    ${bodyStart}\n    ${gated}\n    <main class="si-seo-body">\n${nav}${inner}\n    </main>\n    ${bodyEnd}\n  `;
 };
 
 /**

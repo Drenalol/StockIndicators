@@ -242,6 +242,16 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   it. Everywhere else the shell stays: `/dashboard` links from notifications and unknown paths belong to
   the router, which leads them to the landing. HTML carries `Cache-Control: no-cache` (revalidate, cheap:
   a static file answers `If-Modified-Since` with 304), so a deploy is never hidden behind an edge cache.
+  **One URL per document is that file's job too**: `/index.html`, `<dir>/index.html` and a trailing slash each
+  answered 200 next to the canonical address, and Google billed them as separate index rows (44 "page with
+  redirect" and 33 "alternate page" lines after a week of crawling). The edge now 301s those forms, answers the
+  bare domain with a 302 to the language the visitor asked for (the same `map`, plus `Vary: Accept-Language` and
+  `no-store` - a permanent redirect cached at the edge pins one language to everyone), and 302s the un-prefixed
+  `/indicators...` into a locale. The two `index.html` rules are `if ($request_uri ...)` inside `location /` and
+  not locations, because `try_files ... /index.html` hands the request back to nginx *as* `/index.html`: a
+  location answering that name 301s every SPA deep link to the root and loses its path - measured, the first
+  version turned `/en/dashboard` into a 301 to `/`. `$request_uri` is the original request, so the internal
+  fallback stays invisible; `[.]` instead of an escaped dot for the reason in the next paragraph.
   Syntax traps of that file: a `map` key must be quoted or nginx reads its parentheses as its own,
   `//` is not a comment, and inside double quotes nginx drops the backslash of an unknown escape - so
   `\s` in a pattern silently becomes `s*` and matches nothing; write `[[:space:]]`.

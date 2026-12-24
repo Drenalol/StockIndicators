@@ -111,7 +111,11 @@ function buildPage(page) {
       tags.push(`<link rel="alternate" hreflang="${alternate}" href="${esc(`${baseUrl}/${alternate}${rest}`)}">`);
     }
 
-    // the language-neutral entry: "/" localizes the visitor by their profile language
+    // The language-neutral entry. It is deliberately the domain itself and not a page: nginx
+    // answers it (and the un-prefixed legacy paths) with a 302 to the language the visitor asked
+    // for - see the redirect block in packaging/nginx.stockindicators.conf. Pointing x-default at
+    // a path that only the SPA router localizes leaves crawlers 26 characters of shell, which is
+    // what a coverage report then calls a soft 404 - on the one URL every page declares.
     tags.push(`<link rel="alternate" hreflang="x-default" href="${esc(`${baseUrl}/`)}">`);
 
     // one machine-readable block per page (see seo-body.mjs). "<" is escaped: JSON-LD lives

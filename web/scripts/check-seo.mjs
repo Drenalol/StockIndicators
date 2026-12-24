@@ -120,7 +120,14 @@ for (const page of pages) {
   // every alternate must name an existing page in its own language: an hreflang pair that
   // points at a path nothing serves is worse than no hreflang at all
   for (const [, hreflang, href] of html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)) {
-    if (hreflang === 'x-default') continue;
+    // x-default names the language-neutral entry, and that entry is not a page: the edge answers it
+    // with a redirect to the visitor's language. Checking the exact address is the point - the
+    // alternative is a build that quietly sends every crawler it ever touches at an empty shell.
+    if (hreflang === 'x-default') {
+      if (href !== `${baseUrl}/`) problems.push(`${page.file}: x-default points at ${href}, expected the language-neutral root ${baseUrl}/`);
+
+      continue;
+    }
 
     if (!locales.includes(hreflang)) {
       problems.push(`${page.file}: hreflang="${hreflang}" is not a route locale`);

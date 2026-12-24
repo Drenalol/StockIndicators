@@ -255,6 +255,15 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   Syntax traps of that file: a `map` key must be quoted or nginx reads its parentheses as its own,
   `//` is not a comment, and inside double quotes nginx drops the backslash of an unknown escape - so
   `\s` in a pattern silently becomes `s*` and matches nothing; write `[[:space:]]`.
+- **The landing publishes, it does not overwrite**: the static site is rsynced into `SI_RELEASES_DIR/<stamp>` and
+  `SI_WEB_ROOT` - the directory nginx serves - is a symlink swapped onto it by one `mv -T`, which is atomic, so no
+  request ever sees a half-transferred tree. This replaced `rsync --delete` into the served directory, which left a
+  window where individual pages were absent and a crawler in it filed a soft 404 (Google's one soft 404, on
+  `/en/indicators/Ichimoku`, was that). `deploy-landing.sh` proves the property rather than asserting it: it samples
+  a strip of sitemap URLs straight from the origin (`--resolve`, no CDN) across the swap and fails the publish if any
+  answer is not 200 - and the probe was calibrated against a deliberate one-file hole it did catch. The last
+  `SI_KEEP_RELEASES` releases stay on disk, and rolling back is the same `ln -sfn` + `mv -T` aimed at an older one.
+  The first publish on a host migrates a real `SI_WEB_ROOT` directory into a release automatically.
 - **IndexNow is a publish step, never a replacement for the sitemap**: `SI_INDEXNOW_KEY` in the
   gitignored deploy env makes `deploy-landing.sh` stage `web/dist/<key>.txt` (the ownership proof the
   engines fetch from the site root, so it must travel inside the bundle - a file written on the server

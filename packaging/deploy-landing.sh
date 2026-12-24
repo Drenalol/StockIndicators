@@ -12,6 +12,12 @@
 #     below passes -p:PlaywrightPlatform=linux-x64; the Dockerfile needs neither, it builds
 #     inside the target image.
 #
+#   - the static site rsynced into the directory nginx serves. While the transfer runs, that
+#     directory is a half-old, half-new tree with individual files missing, and whoever asks in
+#     that second gets a 404 or the SPA shell instead of the previous version - which is how
+#     Google got its soft 404 on /en/indicators/Ichimoku on a day with four publishes. The site
+#     is now published as a release directory behind a symlink, and the swap is one rename.
+#
 #   - the service's env file (systemd EnvironmentFile, outside the app directory) rewritten
 #     without ChartImage__PageHtmlPath silently switches the renderer off - appsettings.json
 #     ships it null, only the Dockerfile's ENV sets it. The script keeps the line and, after
@@ -78,8 +84,88 @@ rsync -a --delete -e "ssh -p $ssh_port" \
 rsync -a --delete -e "ssh -p $ssh_port" \
   "$root/web/dist/" "$SI_DEPLOY_TARGET:$SI_DEPLOY_DIR/wwwroot/"
 if [[ -n ${SI_WEB_ROOT:-} && $SI_WEB_ROOT != "$SI_DEPLOY_DIR/wwwroot" ]]; then
+  # The static site is published, not overwritten. rsync into the served directory leaves that
+  # directory a half-old, half-new tree for the length of the transfer, and a crawler or a reader
+  # arriving inside that window gets a 404 or the SPA shell where a page used to be - Google's
+  # soft 404 on /en/indicators/Ichimoku was exactly this: four publishes that day. A release
+  # directory behind a symlink has no such window: the new tree is uploaded where nothing reads
+  # it, and one rename (atomic in the kernel) makes every later request see either the whole old
+  # release or the whole new one.
+  releases=${SI_RELEASES_DIR:-"$(dirname "$SI_WEB_ROOT")/releases"}
+  stamp="$(date -u +%Y%m%d-%H%M%S)"
+  keep=${SI_KEEP_RELEASES:-4}
+
+  # rsync creates the last component of a path only, and the parent is this script's own idea of
+  # where releases live, so the parent is made here rather than left to a failed transfer.
+  "${ssh_cmd[@]}" "mkdir -p '$releases'"
+
+  echo "deploy-landing: uploading the static site to $releases/$stamp"
   rsync -a --delete -e "ssh -p $ssh_port" \
-    "$root/web/dist/" "$SI_DEPLOY_TARGET:$SI_WEB_ROOT/"
+    "$root/web/dist/" "$SI_DEPLOY_TARGET:$releases/$stamp/"
+
+  # The proof is the point of the whole design, so it is measured rather than trusted: sample the
+  # real addresses straight from the origin (no CDN in between, --resolve answers for the host),
+  # through the swap, and require 200 on every one of them.
+  probe_host=${SI_SEO_BASE_URL#*://}
+  probe_host=${probe_host%%/*}
+  origin_ip=${SI_DEPLOY_TARGET#*@}
+  probe_urls=$(grep -o '<loc>[^<]*' "$root/web/dist/sitemap.xml" | sed 's|<loc>||' | awk 'NR % 40 == 1')
+  probe_log=$(mktemp)
+
+  # One request at a time samples too few addresses in the seconds that matter, so a round is
+  # several requests wide: more samples per second, still a volume the origin will not notice.
+  (
+    while :; do
+      printf '%s\n' $probe_urls | xargs -P 6 -I{} curl -s -m 10 -o /dev/null -w '%{http_code} {}\n' \
+        --resolve "$probe_host:443:$origin_ip" {} >>"$probe_log"
+      sleep 0.2
+    done
+  ) &
+  probe_pid=$!
+
+  # First publish migrates the real directory into a release; mv on the same filesystem is a
+  # rename, so even that step leaves no gap for a request to fall into.
+  if ! "${ssh_cmd[@]}" "
+    set -e
+    mkdir -p '$releases'
+    if [[ -d '$SI_WEB_ROOT' && ! -L '$SI_WEB_ROOT' ]]; then
+      mv '$SI_WEB_ROOT' '$releases/migrated-$stamp'
+    fi
+    ln -sfn '$releases/$stamp' '$SI_WEB_ROOT.tmp'
+    mv -T '$SI_WEB_ROOT.tmp' '$SI_WEB_ROOT'
+    readlink '$SI_WEB_ROOT'
+  "; then
+    kill "$probe_pid" 2>/dev/null || true
+    rm -f "$probe_log"
+    echo "deploy-landing: the symlink swap failed - $SI_WEB_ROOT is untouched, the previous release is still serving" >&2
+    exit 1
+  fi
+
+  # The swap itself is one rename, so the window it opens is shorter than a request; the probe
+  # therefore keeps sampling for a few seconds after it, which is where a wrong symlink (a release
+  # that does not exist, a permission the old directory had and the new one lost) would answer.
+  sleep 4
+  kill "$probe_pid" 2>/dev/null || true
+  wait "$probe_pid" 2>/dev/null || true
+
+  probes=$(grep -c '' "$probe_log")
+  holes=$(grep -cv '^200 ' "$probe_log" || true)
+  if [[ $holes != 0 ]]; then
+    echo "deploy-landing: $holes of $probes requests answered something other than 200 during the swap:" >&2
+    grep -v '^200 ' "$probe_log" | sort | uniq -c | sort -rn | head -10 >&2
+    echo "deploy-landing: 000 means the probe itself timed out; anything else is a real gap - the site is on the new release either way" >&2
+    rm -f "$probe_log"
+    exit 1
+  fi
+  if [[ $probes -lt 40 ]]; then
+    echo "deploy-landing: warning - only $probes origin requests landed during the swap, too few to call that a proof" >&2
+  else
+    echo "deploy-landing: $probes origin requests during the swap, all 200"
+  fi
+  rm -f "$probe_log"
+
+  # Previous releases are the rollback: the same ln -sfn + mv -T pointing at an older name.
+  "${ssh_cmd[@]}" "cd '$releases' && ls -1dt */ 2>/dev/null | tail -n +$((keep + 1)) | xargs -r rm -rf --" || true
 fi
 
 echo "deploy-landing: restarting $SI_DEPLOY_SERVICE"
@@ -88,8 +174,20 @@ echo "deploy-landing: restarting $SI_DEPLOY_SERVICE"
 "${ssh_cmd[@]}" "systemctl restart '$SI_DEPLOY_SERVICE' && sleep 6 && systemctl is-active '$SI_DEPLOY_SERVICE'"
 
 echo "deploy-landing: verifying the public surface"
-if [[ $(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SI_SEO_BASE_URL/") != 200 ]]; then
-  echo "deploy-landing: $SI_SEO_BASE_URL/ does not answer 200 after the restart" >&2
+# The bare domain is a redirect by design (it answers in the language that was asked for), so the
+# check follows it and requires a real page at the end of the hop.
+root_code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SI_SEO_BASE_URL/")
+case $root_code in
+  2??) ;;
+  3??) ;;
+  *) echo "deploy-landing: $SI_SEO_BASE_URL/ answers $root_code, expected a page or a redirect" >&2; exit 1 ;;
+esac
+if [[ $(curl -sL -m 20 -o /dev/null -w '%{http_code}' "$SI_SEO_BASE_URL/") != 200 ]]; then
+  echo "deploy-landing: $SI_SEO_BASE_URL/ does not lead to a page after the restart" >&2
+  exit 1
+fi
+if [[ $(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SI_SEO_BASE_URL/en/indicators/RSI") != 200 ]]; then
+  echo "deploy-landing: $SI_SEO_BASE_URL/en/indicators/RSI is not a page after the restart" >&2
   exit 1
 fi
 # The picture this deployment exists to serve: a 302 here is the brand fallback, which means

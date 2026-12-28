@@ -146,6 +146,14 @@ renders: code, kind, env section, docs URL, markets, fields. Semantics:
   every reload (measured against a build with the gate removed - the difference is a wall of text versus a
   blank screen). Hiding costs nothing the crawler had: the rendered document never contained the block, React
   replaced it anyway, and the source a fetcher without JavaScript reads keeps every word.
+  An indicator page is more than its hint: `sync:seo` also snapshots `GET /api/indicator/<name>` (parameter names,
+  the value the app pre-fills and the `ParameterHint` prose) into `seo/indicator-schema.json` and `GET
+  /api/rule-preset` into `seo/rule-presets.json`, so the page carries a parameters table and the built-in rules of
+  that indicator, with labels and enum defaults read from the app's own catalogs - a page must not contradict the
+  product. `seo/indicator-reading.json` is the one file under `seo/` written by hand: one "how to read" paragraph
+  per indicator per language, and it exists for a measured reason rather than a decorative one - with the hint as
+  the only indicator-owned text the 35 pages of a language shared 54% of their words, and Google crawled some of
+  them and refused to index them; now they share 29%. A language missing there is a build failure, not a fallback.
   `npm run check:seo` re-runs `seo-body.mjs` against
   the built `dist`, so a shell that lost its body, its single `<h1>`, its internal links or its JSON-LD
   fails the build instead of quietly going empty; `seo/copy.json` keeps two description budgets on purpose

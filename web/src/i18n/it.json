@@ -546,7 +546,8 @@
       "Mode": "Modalità",
       "PullbackPercent": "Ritracciamento %",
       "ThresholdType": "Tipo di soglia",
-      "Value": "Distanza"
+      "Value": "Distanza",
+      "AccelerationStep": "Passo di accelerazione"
     },
     "searchPlaceholder": "Cerca indicatori...",
     "publicHint": "Cosa misura ogni indicatore, i suoi parametri e un grafico di esempio - candele sintetiche con l'attivazione marcata. Accedi per trasformare uno di essi in un avviso.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Grafico non disponibile",
       "parameter": "Parametro",
       "default": "Predefinito",
-      "description": "Descrizione"
+      "description": "Descrizione",
+      "howToRead": "Come leggere l'indicatore"
     }
   },
   "instruments": {

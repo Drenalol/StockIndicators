@@ -1,0 +1,845 @@
+{
+  "_comment": "Snapshot of GET /api/rule-preset?lang=<locale>: the built-in one-tap rules each indicator can be used in, which the static indicator pages list. The \"when\" condition tree the rule constructor consumes is deliberately not here: a link-preview page shows names and sentences, not a rule. Regenerate with \"npm run sync:seo\".",
+  "source": "https://stockindicators.app",
+  "locales": [
+    "en",
+    "ru",
+    "es",
+    "it",
+    "de",
+    "fr",
+    "pt-BR",
+    "uk",
+    "be"
+  ],
+  "presets": {
+    "en": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI overbought",
+        "description": "RSI(14) enters the overbought zone or leaves it"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI oversold",
+        "description": "RSI(14) enters the oversold zone or leaves it"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD bullish cross",
+        "description": "MACD crosses above the signal line or the histogram turns positive"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD bearish cross",
+        "description": "MACD crosses below the signal line or the histogram turns negative"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "BB upper breakout",
+        "description": "Price leaves the bands upward or returns from above the upper band"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "BB lower breakout",
+        "description": "Price leaves the bands downward or returns from below the lower band"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Volume spike x2",
+        "description": "Volume of the last candle is at least 2x the average of 20 candles"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Gap up 2%",
+        "description": "Open is at least 2% above the previous close"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Gap down 2%",
+        "description": "Open is at least 2% below the previous close"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI oversold + volume x2",
+        "description": "Momentum bottom together with a volume surge (premium combo)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Down 3% from open",
+        "description": "Close is at least 3% below the opening price of the day"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Up 3% from open",
+        "description": "Close is at least 3% above the opening price of the day"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "New 52-week high",
+        "description": "The close steps above the highest high of the previous 52 weeks"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "New 52-week low",
+        "description": "The close drops below the lowest low of the previous 52 weeks"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Long trailing stop -5%",
+        "description": "Alert when the close falls 5% under the highest high since the alert was armed"
+      }
+    ],
+    "ru": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI перекуплен",
+        "description": "RSI(14) входит в зону перекупленности или выходит из неё"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI перепродан",
+        "description": "RSI(14) входит в зону перепроданности или выходит из неё"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD: бычий кросс",
+        "description": "MACD пересекает сигнальную линию вверх или гистограмма уходит в плюс"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD: медвежий кросс",
+        "description": "MACD пересекает сигнальную линию вниз или гистограмма уходит в минус"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Пробой верхней полосы BB",
+        "description": "Цена выходит за полосы вверх или возвращается из-за верхней полосы"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Пробой нижней полосы BB",
+        "description": "Цена выходит за полосы вниз или возвращается из-за нижней полосы"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Всплеск объёма x2",
+        "description": "Объём последней свечи минимум в 2 раза выше среднего за 20 свечей"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Гэп вверх 2%",
+        "description": "Открытие минимум на 2% выше предыдущего закрытия"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Гэп вниз 2%",
+        "description": "Открытие минимум на 2% ниже предыдущего закрытия"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI перепродан + объём x2",
+        "description": "Дно импульса вместе со всплеском объёма (премиум-связка)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Падение 3% от открытия дня",
+        "description": "Закрытие минимум на 3% ниже цены открытия дня"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Рост 3% от открытия дня",
+        "description": "Закрытие минимум на 3% выше цены открытия дня"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Новый 52-недельный максимум",
+        "description": "Закрытие поднимается выше максимума предыдущих 52 недель"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Новый 52-недельный минимум",
+        "description": "Закрытие опускается ниже минимума предыдущих 52 недель"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Трейл-стоп лонга: −5%",
+        "description": "Алерт, когда закрытие падает на 5% ниже максимума с момента взведения алерта"
+      }
+    ],
+    "es": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI en sobrecompra",
+        "description": "El RSI(14) entra en sobrecompra o sale de ella"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI en sobreventa",
+        "description": "El RSI(14) entra en sobreventa o sale de ella"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD cruce alcista",
+        "description": "MACD cruza la línea de señal al alza o el histograma pasa a positivo"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD cruce bajista",
+        "description": "MACD cruza la línea de señal a la baja o el histograma pasa a negativo"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ruptura de la banda superior BB",
+        "description": "El precio sale de las bandas por arriba o vuelve desde la banda superior"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ruptura de la banda inferior BB",
+        "description": "El precio sale de las bandas por abajo o vuelve desde la banda inferior"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Pico de volumen x2",
+        "description": "El volumen de la última vela duplica el promedio de 20 velas"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Gap al alza 2%",
+        "description": "La apertura sube al menos un 2% sobre el cierre anterior"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Gap a la baja 2%",
+        "description": "La apertura cae al menos un 2% bajo el cierre anterior"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI sobreventa + volumen x2",
+        "description": "Mínimo de momentum junto a un pico de volumen (combo premium)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Caída 3% desde la apertura",
+        "description": "El cierre cae al menos un 3% bajo el precio de apertura del día"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Subida 3% desde la apertura",
+        "description": "El cierre sube al menos un 3% sobre el precio de apertura del día"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Nuevo máximo de 52 semanas",
+        "description": "El cierre sube por encima del máximo de las 52 semanas anteriores"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Nuevo mínimo de 52 semanas",
+        "description": "El cierre baja por debajo del mínimo de las 52 semanas anteriores"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Stop dinámico del largo: -5%",
+        "description": "Alerta cuando el cierre cae un 5% bajo el máximo desde que se armó la alerta"
+      }
+    ],
+    "it": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI ipercomprato",
+        "description": "L'RSI(14) entra nella zona di ipercomprato o ne esce"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI ipervenduto",
+        "description": "L'RSI(14) entra nella zona di ipervenduto o ne esce"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD incrocio rialzista",
+        "description": "Il MACD incrocia sopra la linea del segnale o l'istogramma diventa positivo"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD incrocio ribassista",
+        "description": "Il MACD incrocia sotto la linea del segnale o l'istogramma diventa negativo"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Rottura banda superiore BB",
+        "description": "Il prezzo esce dalle bande verso l'alto o rientra da sopra la banda superiore"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Rottura banda inferiore BB",
+        "description": "Il prezzo esce dalle bande verso il basso o rientra da sotto la banda inferiore"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Picco di volume x2",
+        "description": "Il volume dell'ultima candela è almeno 2 volte la media di 20 candele"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Gap rialzista 2%",
+        "description": "L'apertura è almeno il 2% sopra la chiusura precedente"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Gap ribassista 2%",
+        "description": "L'apertura è almeno il 2% sotto la chiusura precedente"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI ipervenduto + volume x2",
+        "description": "Minimo di momentum insieme a un picco di volume (combo premium)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Giù 3% dall'apertura",
+        "description": "La chiusura è almeno il 3% sotto il prezzo di apertura del giorno"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Su 3% dall'apertura",
+        "description": "La chiusura è almeno il 3% sopra il prezzo di apertura del giorno"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Nuovo massimo di 52 settimane",
+        "description": "La chiusura sale sopra il massimo più alto delle 52 settimane precedenti"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Nuovo minimo di 52 settimane",
+        "description": "La chiusura scende sotto il minimo più basso delle 52 settimane precedenti"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Trailing stop long -5%",
+        "description": "Avviso quando la chiusura scende del 5% sotto il massimo più alto da quando l'avviso è stato attivato"
+      }
+    ],
+    "de": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI überkauft",
+        "description": "Der RSI(14) tritt in die überkaufte Zone ein oder verlässt sie"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI überverkauft",
+        "description": "Der RSI(14) tritt in die überverkaufte Zone ein oder verlässt sie"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD bullisches Kreuz",
+        "description": "Der MACD kreuzt über der Signallinie oder das Histogramm dreht ins Plus"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD bärisches Kreuz",
+        "description": "Der MACD kreuzt unter der Signallinie oder das Histogramm dreht ins Minus"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ausbruch aus dem oberen BB-Band",
+        "description": "Der Preis verlässt die Bänder nach oben oder kehrt vom oberen Band zurück"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ausbruch aus dem unteren BB-Band",
+        "description": "Der Preis verlässt die Bänder nach unten oder kehrt vom unteren Band zurück"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Volumenausstoß x2",
+        "description": "Das Volumen der letzten Kerze ist mindestens doppelt so hoch wie der Durchschnitt von 20 Kerzen"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Aufwärts-Gap 2%",
+        "description": "Die Eröffnung liegt mindestens 2 % über dem Vortagsschluss"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Abwärts-Gap 2%",
+        "description": "Die Eröffnung liegt mindestens 2 % unter dem Vortagsschluss"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI überverkauft + Volumen x2",
+        "description": "Boden des Moments zusammen mit einem Volumenschub (Premium-Kombi)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "3 % unter Eröffnung",
+        "description": "Der Schluss liegt mindestens 3 % unter dem Eröffnungskurs des Tages"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "3 % über Eröffnung",
+        "description": "Der Schluss liegt mindestens 3 % über dem Eröffnungskurs des Tages"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Neues 52-Wochen-Hoch",
+        "description": "Der Schluss steigt über das höchste Hoch der vorherigen 52 Wochen"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Neues 52-Wochen-Tief",
+        "description": "Der Schluss fällt unter das tiefste Tief der vorherigen 52 Wochen"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Trailing-Stop Long -5%",
+        "description": "Alert, wenn der Schluss um 5 % unter das höchste Hoch seit dem Scharfschalten der Alert fällt"
+      }
+    ],
+    "fr": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI suracheté",
+        "description": "Le RSI(14) entre dans la zone de surachat ou en sort"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI survendu",
+        "description": "Le RSI(14) entre dans la zone de survente ou en sort"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD croisement haussier",
+        "description": "Le MACD croise la ligne de signal à la hausse ou l'histogramme passe en positif"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD croisement baissier",
+        "description": "Le MACD croise la ligne de signal à la baisse ou l'histogramme passe en négatif"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Rupture de la bande supérieure BB",
+        "description": "Le prix sort des bandes vers le haut ou revient d'au-dessus de la bande supérieure"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Rupture de la bande inférieure BB",
+        "description": "Le prix sort des bandes par le bas ou revient de sous la bande inférieure"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Pic de volume x2",
+        "description": "Le volume de la dernière bougie est au moins 2 fois la moyenne de 20 bougies"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Gap haussier 2%",
+        "description": "L'ouverture est d'au moins 2 % au-dessus de la clôture précédente"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Gap baissier 2%",
+        "description": "L'ouverture est d'au moins 2 % en dessous de la clôture précédente"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI survendu + volume x2",
+        "description": "Creux de momentum accompagné d'un pic de volume (combo premium)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Baisse de 3 % depuis l'ouverture",
+        "description": "La clôture est d'au moins 3 % en dessous du prix d'ouverture du jour"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Hausse de 3 % depuis l'ouverture",
+        "description": "La clôture est d'au moins 3 % au-dessus du prix d'ouverture du jour"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Nouveau plus haut sur 52 semaines",
+        "description": "La clôture dépasse le plus haut des 52 dernières semaines"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Nouveau plus bas sur 52 semaines",
+        "description": "La clôture passe sous le plus bas des 52 dernières semaines"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Trailing stop long -5%",
+        "description": "Alerte quand la clôture baisse de 5 % sous le plus haut depuis l'armement de l'alerte"
+      }
+    ],
+    "pt-BR": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI sobrecomprado",
+        "description": "O RSI(14) entra na zona de sobrecompra ou sai dela"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI sobrevendido",
+        "description": "O RSI(14) entra na zona de sobrevenda ou sai dela"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD cruzamento altista",
+        "description": "O MACD cruza a linha de sinal por cima ou o histograma fica positivo"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD cruzamento baixista",
+        "description": "O MACD cruza a linha de sinal por baixo ou o histograma fica negativo"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ruptura da banda superior BB",
+        "description": "O preço sai das bandas para cima ou volta de cima da banda superior"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Ruptura da banda inferior BB",
+        "description": "O preço sai das bandas para baixo ou volta de baixo da banda inferior"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Pico de volume x2",
+        "description": "O volume da última vela é pelo menos o dobro da média de 20 velas"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Gap de alta 2%",
+        "description": "A abertura fica pelo menos 2% acima do fechamento anterior"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Gap de queda 2%",
+        "description": "A abertura fica pelo menos 2% abaixo do fechamento anterior"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI sobrevendido + volume x2",
+        "description": "Fundo de momentum junto com um pico de volume (combo premium)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Queda de 3% da abertura",
+        "description": "O fechamento fica pelo menos 3% abaixo do preço de abertura do dia"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Alta de 3% da abertura",
+        "description": "O fechamento fica pelo menos 3% acima do preço de abertura do dia"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Nova máxima de 52 semanas",
+        "description": "O fechamento sobe acima da máxima mais alta das 52 semanas anteriores"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Nova mínima de 52 semanas",
+        "description": "O fechamento cai abaixo da mínima mais baixa das 52 semanas anteriores"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Trailing stop de compra -5%",
+        "description": "Alerta quando o fechamento cai 5% abaixo da máxima mais alta desde que a alerta foi armada"
+      }
+    ],
+    "uk": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI перекупленість",
+        "description": "RSI(14) входить у зону перекупленості або виходить з неї"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI перепроданість",
+        "description": "RSI(14) входить у зону перепроданості або виходить з неї"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD: бичачий перетин",
+        "description": "MACD перетинає сигнальну лінію вгору або гістограма йде в плюс"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD: ведмежий перетин",
+        "description": "MACD перетинає сигнальну лінію вниз або гістограма йде в мінус"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Пробій верхньої смуги BB",
+        "description": "Ціна виходить за смуги вгору або повертається з-за верхньої смуги"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Пробій нижньої смуги BB",
+        "description": "Ціна виходить за смуги вниз або повертається з-за нижньої смуги"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Сплеск обсягу x2",
+        "description": "Обсяг останньої свічки щонайменше вдвічі вищий за середнє за 20 свічок"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Геп угору 2%",
+        "description": "Відкриття щонайменше на 2% вище за попереднє закриття"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Геп вниз 2%",
+        "description": "Відкриття щонайменше на 2% нижче за попереднє закриття"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI перепроданість + обсяг x2",
+        "description": "Дно імпульсу разом зі сплеском обсягу (прэміум-зв'язка)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Падіння 3% від відкриття",
+        "description": "Закриття щонайменше на 3% нижче за ціну відкриття дня"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Зростання 3% від відкриття",
+        "description": "Закриття щонайменше на 3% вище за ціну відкриття дня"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Новий 52-тижневий максимум",
+        "description": "Закриття піднімається вище за найвищий максимум попередніх 52 тижнів"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Новий 52-тижневий мінімум",
+        "description": "Закриття опускається нижче за найнижчий мінімум попередніх 52 тижнів"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Трейлінг-стоп лонга -5%",
+        "description": "Алерт, коли закриття падає на 5% нижче найвищого максимуму з моменту взведення алерту"
+      }
+    ],
+    "be": [
+      {
+        "key": "rsi-overbought",
+        "indicator": "RSI",
+        "name": "RSI перакупленасць",
+        "description": "RSI(14) уваходзіць у зону перакупленасці або выходзіць з яе"
+      },
+      {
+        "key": "rsi-oversold",
+        "indicator": "RSI",
+        "name": "RSI перепродадзенасць",
+        "description": "RSI(14) уваходзіць у зону перепродадзенасці або выходзіць з яе"
+      },
+      {
+        "key": "macd-bullish-cross",
+        "indicator": "MACD",
+        "name": "MACD: бічыны перасячэнне",
+        "description": "MACD перасякае сігнальную лінію ўгару або гістаграма ідзе ў плюс"
+      },
+      {
+        "key": "macd-bearish-cross",
+        "indicator": "MACD",
+        "name": "MACD: мядзведжы перасячэнне",
+        "description": "MACD перасякае сігнальную лінію ўніз або гістаграма ідзе ў мінус"
+      },
+      {
+        "key": "bb-upper-breakout",
+        "indicator": "BollingerBands",
+        "name": "Прабой верхняй паласы BB",
+        "description": "Цана выходзіць за палосы ўгару або вяртаецца з-за верхняй паласы"
+      },
+      {
+        "key": "bb-lower-breakout",
+        "indicator": "BollingerBands",
+        "name": "Прабой ніжняй паласы BB",
+        "description": "Цана выходзіць за палосы ўніз або вяртаецца з-за ніжняй паласы"
+      },
+      {
+        "key": "volume-spike-2x",
+        "indicator": "Volume",
+        "name": "Усплёск аб'ёму x2",
+        "description": "Аб'ём апошняй свечкі як найменш удвая вышэй за сярэдняе за 20 свечак"
+      },
+      {
+        "key": "gap-up",
+        "indicator": "Gap",
+        "name": "Гэп угару 2%",
+        "description": "Адкрыццё як найменш на 2% вышэй за папярэдняе закрыццё"
+      },
+      {
+        "key": "gap-down",
+        "indicator": "Gap",
+        "name": "Гэп ўніз 2%",
+        "description": "Адкрыццё як найменш на 2% ніжэй за папярэдняе закрыццё"
+      },
+      {
+        "key": "rsi-oversold-volume-spike",
+        "indicator": "RSI",
+        "name": "RSI перепродадзенасць + аб'ём x2",
+        "description": "Дно імпульсу разам з усплёскам аб'ёму (прэміум-звязка)"
+      },
+      {
+        "key": "openchange-down-3",
+        "indicator": "OpenChange",
+        "name": "Падзенне 3% ад адкрыцця",
+        "description": "Закрыццё як найменш на 3% ніжэй за цану адкрыцця дня"
+      },
+      {
+        "key": "openchange-up-3",
+        "indicator": "OpenChange",
+        "name": "Рост 3% ад адкрыцця",
+        "description": "Закрыццё як найменш на 3% вышэй за цану адкрыцця дня"
+      },
+      {
+        "key": "week52-new-high",
+        "indicator": "Week52HighLow",
+        "name": "Новы 52-тыднёвы максімум",
+        "description": "Закрыццё падымаецца вышэй за найвышэйшы максімум папярэдніх 52 тыдняў"
+      },
+      {
+        "key": "week52-new-low",
+        "indicator": "Week52HighLow",
+        "name": "Новы 52-тыднёвы мінімум",
+        "description": "Закрыццё апускаецца ніжэй за найніжэйшы мінімум папярэдніх 52 тыдняў"
+      },
+      {
+        "key": "trailing-stop-long-5",
+        "indicator": "TrailingStop",
+        "name": "Трэйл-стоп лонга -5%",
+        "description": "Апавяшчэнне, калі закрыццё падае на 5% ніжэй за найвышэйшы максімум з моманту ўзвядзення апавяшчэння"
+      }
+    ]
+  }
+}

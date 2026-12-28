@@ -546,7 +546,8 @@
       "Mode": "Modo",
       "PullbackPercent": "Retroceso %",
       "ThresholdType": "Tipo de umbral",
-      "Value": "Distancia"
+      "Value": "Distancia",
+      "AccelerationStep": "Paso de aceleración"
     },
     "searchPlaceholder": "Buscar indicadores...",
     "publicHint": "Qué mide cada indicador, sus parámetros y un gráfico de ejemplo - velas sintéticas con la señal marcada. Inicia sesión para convertir cualquiera de ellos en una alerta.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Gráfico no disponible",
       "parameter": "Parámetro",
       "default": "Por defecto",
-      "description": "Descripción"
+      "description": "Descripción",
+      "howToRead": "Cómo leer el indicador"
     }
   },
   "instruments": {

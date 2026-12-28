@@ -546,7 +546,8 @@
       "Mode": "Modus",
       "PullbackPercent": "Rücksetzer %",
       "ThresholdType": "Schwellenwerttyp",
-      "Value": "Abstand"
+      "Value": "Abstand",
+      "AccelerationStep": "Beschleunigungsschritt"
     },
     "searchPlaceholder": "Indikatoren durchsuchen...",
     "publicHint": "Was jeder Indikator anzeigt, seine Parameter und ein Beispiel-Chart - synthetische Kerzen mit markiertem Auslösen. Melde dich an, um daraus einen Alert zu machen.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Chart nicht verfügbar",
       "parameter": "Parameter",
       "default": "Standardwert",
-      "description": "Beschreibung"
+      "description": "Beschreibung",
+      "howToRead": "So liest du den Indikator"
     }
   },
   "instruments": {

@@ -7,7 +7,7 @@
 // against a production dist to catch a build that shipped a page without a preview.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { brandImage, copy, defaultLocale, descriptions, dist, i18n, indicators, lastmod, locales, ogLocale, pageEntries, pageSources } from './seo-lib.mjs';
+import { brandImage, copy, defaultLocale, descriptions, dist, i18n, indicatorParameters, indicatorReading, indicators, lastmod, locales, ogLocale, pageEntries, pageSources, presetsFor, readings } from './seo-lib.mjs';
 import { notFoundPage, pageBody, structuredData } from './seo-body.mjs';
 
 // the same fallback gen-seo-pages.mjs applies (an unset build-arg is an empty string)
@@ -95,6 +95,31 @@ for (const page of pages) {
   const text = bodyText(html);
 
   if (text.length < 400) problems.push(`${page.file}: ${text.length} characters of text without JavaScript - to a crawler that is an empty page`);
+
+  // What makes an indicator page its own page rather than a template with a name swapped in. The
+  // measurement that started this: with the hint as the only indicator-owned text, the 35 pages of one
+  // language shared 54% of their words, and Google's answer was to crawl some of them and refuse to
+  // index them ("Crawled - currently not indexed"). These three requirements are the shape of the fix.
+  if (page.kind === 'indicator') {
+    const t = i18n[page.locale];
+    const reading = indicatorReading(page.name, page.locale);
+
+    if (!reading) problems.push(`${page.file}: no "how to read" text for ${page.name} in ${page.locale}`);
+    else if (!text.includes(reading)) problems.push(`${page.file}: the "how to read" text of ${page.name} is not on the page (rebuild: npm run build)`);
+
+    const rows = indicatorParameters(page.name, page.locale);
+
+    if (rows.length === 0) problems.push(`${page.file}: the parameter table is empty - "npm run sync:seo" refreshes seo/indicator-schema.json`);
+    else if (!html.includes('<table')) problems.push(`${page.file}: ${rows.length} parameter rows were built but the page carries no table`);
+    else if ((html.match(/<tr>/g) ?? []).length !== rows.length + 1) problems.push(`${page.file}: the table has ${(html.match(/<tr>/g) ?? []).length - 1} rows, ${rows.length} expected`);
+
+    for (const preset of presetsFor(page.name, page.locale)) {
+      if (!text.includes(preset.name)) problems.push(`${page.file}: the preset "${preset.name}" is missing from the page`);
+    }
+
+    // the block that described a chart the static page does not contain, and was identical on all 35
+    if (text.includes(t.indicators.detail.exampleHint)) problems.push(`${page.file}: carries the chart caption boilerplate again - it says nothing about this indicator`);
+  }
 
   // The crawl graph rather than a word count: /<locale>/indicators is what makes 35 pages
   // reachable by following links, and an indicator page linking to nothing is reachable only as
@@ -194,6 +219,34 @@ for (const locale of locales) {
 
 if (missing.length > 0) {
   problems.push(`seo/indicator-descriptions.json: ${missing.length} descriptions are missing (${missing.slice(0, 6).join(', ')}${missing.length > 6 ? ', ...' : ''}) - "npm run sync:seo"`);
+}
+
+// The hand-written content and the two API snapshots behind the indicator pages, checked per
+// indicator and per language: a page that silently lost one of them is still a page, and the
+// difference between a thin page and a complete one is exactly what this file exists to catch.
+const missingReading = [];
+const missingSchema = [];
+
+for (const locale of locales) {
+  for (const name of indicators) {
+    if (!readings.readings?.[name]?.[locale]) missingReading.push(`${locale}/${name}`);
+    if (indicatorParameters(name, locale).length === 0) missingSchema.push(`${locale}/${name}`);
+  }
+}
+
+if (missingReading.length > 0) {
+  problems.push(`seo/indicator-reading.json: ${missingReading.length} "how to read" texts are missing (${missingReading.slice(0, 6).join(', ')}${missingReading.length > 6 ? ', ...' : ''})`);
+}
+
+if (missingSchema.length > 0) {
+  problems.push(`seo/indicator-schema.json: ${missingSchema.length} indicators have no parameter rows (${missingSchema.slice(0, 6).join(', ')}) - "npm run sync:seo"`);
+}
+
+// the project's own copy rule, applied to the file nobody generates
+for (const [name, perLocale] of Object.entries(readings.readings ?? {})) {
+  for (const [locale, value] of Object.entries(perLocale)) {
+    if (/\u2013|\u2014|--/.test(value)) problems.push(`seo/indicator-reading.json: ${name}.${locale} uses a double dash or an en dash`);
+  }
 }
 
 const sitemapPath = path.join(dist, 'sitemap.xml');

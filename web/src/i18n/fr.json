@@ -546,7 +546,8 @@
       "Mode": "Mode",
       "PullbackPercent": "Repli %",
       "ThresholdType": "Type de seuil",
-      "Value": "Distance"
+      "Value": "Distance",
+      "AccelerationStep": "Pas d'accélération"
     },
     "searchPlaceholder": "Rechercher des indicateurs...",
     "publicHint": "Ce que mesure chaque indicateur, ses paramètres et un exemple de graphique - bougies synthétiques avec le déclenchement marqué. Connectez-vous pour en faire une alerte.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Graphique indisponible",
       "parameter": "Paramètre",
       "default": "Par défaut",
-      "description": "Description"
+      "description": "Description",
+      "howToRead": "Comment lire l'indicateur"
     }
   },
   "instruments": {

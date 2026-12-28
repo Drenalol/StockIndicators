@@ -546,7 +546,8 @@
       "Mode": "Modo",
       "PullbackPercent": "Recuo %",
       "ThresholdType": "Tipo de limiar",
-      "Value": "Distância"
+      "Value": "Distância",
+      "AccelerationStep": "Passo de aceleração"
     },
     "searchPlaceholder": "Buscar indicadores...",
     "publicHint": "O que cada indicador mostra, seus parâmetros e um gráfico de exemplo - candles sintéticos com o disparo marcado. Entre para transformar qualquer um deles em um alerta.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Gráfico indisponível",
       "parameter": "Parâmetro",
       "default": "Padrão",
-      "description": "Descrição"
+      "description": "Descrição",
+      "howToRead": "Como ler o indicador"
     }
   },
   "instruments": {

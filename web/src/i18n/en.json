@@ -546,7 +546,8 @@
       "Mode": "Mode",
       "PullbackPercent": "Pullback %",
       "ThresholdType": "Threshold type",
-      "Value": "Distance"
+      "Value": "Distance",
+      "AccelerationStep": "Acceleration step"
     },
     "searchPlaceholder": "Search indicators...",
     "publicHint": "What each indicator shows, its parameters and an example chart - synthetic candles with the trigger marked. Sign in to turn any of them into an alert.",
@@ -646,7 +647,8 @@
       "exampleFailed": "Chart is unavailable",
       "parameter": "Parameter",
       "default": "Default",
-      "description": "Description"
+      "description": "Description",
+      "howToRead": "How to read it"
     }
   },
   "instruments": {

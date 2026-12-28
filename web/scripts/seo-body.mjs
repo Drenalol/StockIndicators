@@ -13,7 +13,7 @@
 // read from the app's own locale catalogs and from the seo/indicator-descriptions.json
 // snapshot. Nothing is translated twice, so adding a page language stays one job - translate
 // the catalog.
-import { categoryOf, copy, esc, i18n, indicatorDescription, indicatorName, indicatorTitle, indicators, locales } from './seo-lib.mjs';
+import { categoryOf, copy, esc, i18n, indicatorDescription, indicatorName, indicatorParameters, indicatorReading, indicatorTitle, indicators, locales, presetsFor } from './seo-lib.mjs';
 
 export const bodyStart = '<!--seo:body-->';
 export const bodyEnd = '<!--seo:end-body-->';
@@ -23,6 +23,17 @@ const h2 = (text) => `      <h2>${esc(text)}</h2>`;
 const p = (text) => `      <p>${esc(text)}</p>`;
 const link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
 const list = (items) => ['      <ul>', ...items.map((item) => `        <li>${item}</li>`), '      </ul>'].join('\n');
+
+/** A real table, not a styled list: the parameter rows are three-column facts, and a reader that does
+ *  not run JavaScript reads a <table> as exactly that. */
+const table = (head, rows) => [
+  '      <table>',
+  '        <thead><tr>' + head.map((title) => `<th>${esc(title)}</th>`).join('') + '</tr></thead>',
+  '        <tbody>',
+  ...rows.map((row) => '          <tr>' + row.map((cell) => `<td>${esc(cell)}</td>`).join('') + '</tr>'),
+  '        </tbody>',
+  '      </table>',
+].join('\n');
 
 /** The page's own language root ("/ru"). Paths stay relative: the canonical declares the host. */
 const root = (locale) => `/${locale}`;
@@ -85,20 +96,53 @@ const indicatorBody = (page) => {
   const { locale, name } = page;
   const t = i18n[locale];
 
-  return [
+  const parts = [
     h1(indicatorTitle(name, locale)),
     p(t.indicators.categories[categoryOf(name)]),
     h2(t.indicators.whatIsIt),
     p(indicatorDescription(name, locale) || t.indicators.publicHint),
-    h2(t.indicators.detail.example),
-    p(t.indicators.detail.exampleHint),
-    // the rule the page's indicator is meant to be used in: the landing's first feature is the
-    // sentence "an indicator here is a condition, not a picture", already translated nine times
+  ];
+
+  // Written per indicator (seo/indicator-reading.json) rather than per screen, and the only block here
+  // that no code generates. It took the place of the "example" heading and its sentence about synthetic
+  // candles: that block described a chart the static page does not contain, so it was pure boilerplate,
+  // and boilerplate is what makes 35 pages of one language read as a single page.
+  const reading = indicatorReading(name, locale);
+
+  if (reading) {
+    parts.push(h2(t.indicators.detail.howToRead), p(reading));
+  }
+
+  const rows = indicatorParameters(name, locale);
+
+  if (rows.length > 0) {
+    parts.push(
+      h2(t.indicators.parametersTitle),
+      table(
+        [t.indicators.detail.parameter, t.indicators.detail.default, t.indicators.detail.description],
+        rows.map((row) => [row.label, row.value, row.description]),
+      ),
+    );
+  }
+
+  // The rules this indicator is used in, taken from the preset catalog: "what do I do with it" answered
+  // with something specific to this indicator instead of a promise.
+  const ready = presetsFor(name, locale);
+
+  if (ready.length > 0) {
+    parts.push(h2(t.rules.presetsTitle), list(ready.map((preset) => `<strong>${esc(preset.name)}</strong>. ${esc(preset.description)}`)));
+  }
+
+  // the rule the page's indicator is meant to be used in: the landing's first feature is the
+  // sentence "an indicator here is a condition, not a picture", already translated nine times
+  parts.push(
     h2(t.landing.features.items[0].title),
     p(t.landing.features.items[0].text),
     h2(t.indicators.title),
     list(siblingsOf(name).map((other) => link(`${root(locale)}/indicators/${other}`, indicatorTitle(other, locale)))),
-  ].join('\n');
+  );
+
+  return parts.join('\n');
 };
 
 /**

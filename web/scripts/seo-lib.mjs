@@ -59,6 +59,41 @@ export const descriptions = (() => {
   }
 })();
 
+/** The parameter snapshot; missing file is not fatal: those sections simply do not render. */
+export const schemas = (() => {
+  try {
+    return JSON.parse(read(path.join('seo', 'indicator-schema.json')));
+  } catch {
+    return { schemas: {} };
+  }
+})();
+
+/** The built-in one-tap rules, per language, as the API of the installed instance answers them. */
+export const presetSnapshot = (() => {
+  try {
+    return JSON.parse(read(path.join('seo', 'rule-presets.json')));
+  } catch {
+    return { presets: {} };
+  }
+})();
+
+/**
+ * The "how to read this indicator" prose, written per indicator rather than per screen.
+ *
+ * This is the only file under seo/ that is written by hand instead of by "npm run sync:seo": the
+ * indicator's own hint comes out of the backend, while these paragraphs describe how to use it, and
+ * the answer lives in no code. It exists because of a measurement: with the hint as the only
+ * indicator-owned text, the 35 pages of one language shared 54% of their words with each other, and
+ * Google answered that by crawling some of them and refusing to index them.
+ */
+export const readings = (() => {
+  try {
+    return JSON.parse(read(path.join('seo', 'indicator-reading.json')));
+  } catch {
+    return { readings: {} };
+  }
+})();
+
 export const i18n = Object.fromEntries(locales.map((locale) => [locale, JSON.parse(read(path.join('src', 'i18n', `${locale}.json`)))]));
 
 export const defaultLocale = copy.defaultLocale;
@@ -156,6 +191,66 @@ export const indicatorAlt = (locale) => copy.imageAlt[locale] ?? copy.imageAlt[d
 export const indicatorDescription = (name, locale) =>
   descriptions.descriptions?.[locale]?.[name] || descriptions.descriptions?.[defaultLocale]?.[name] || null;
 
+/** How to read this indicator, in its own language; English is the fallback of a language the file
+ *  does not carry yet, and null means the page gets no section rather than a repeated hint. */
+export const indicatorReading = (name, locale) =>
+  readings.readings?.[name]?.[locale] || readings.readings?.[name]?.[defaultLocale] || null;
+
+/** Which catalog of the locale file translates the default of a parameter of this CLR type. The app's
+ *  own form reads the same catalogs, so a page never shows a wire name the product itself hides. */
+const enumCatalog = {
+  TimeFrame: 'timeFrame',
+  CandlePart: 'candlePart',
+  AlertDirection: 'direction',
+  ChandelierDirection: 'type',
+  PriceChangeDirection: 'direction',
+  TrailingThresholdType: 'thresholdtype',
+  Week52Extreme: 'extreme',
+  Week52Mode: 'mode',
+};
+
+/**
+ * Defaults arrive as strings out of reflection, and a float32 field arrives as
+ * 0.0005000000237487257: the value the app pre-fills is 0.0005 and the tail is the conversion
+ * artifact of the field type, which nobody reads on purpose.
+ */
+const formatDefault = (value) => {
+  const text = value === null || value === undefined ? '' : String(value);
+
+  if (text === '' || text.length <= 8) return text;
+
+  const num = Number(text);
+
+  return Number.isFinite(num) ? String(Number(num.toFixed(6))) : text;
+};
+
+/**
+ * The rows of the parameter table of one indicator page, as { label, value, description }, in the
+ * alphabetical order of the snapshot. Labels and enum values come from the app's own locale catalog:
+ * a page that showed "Minute" instead of "Минута" would be a page the product contradicts.
+ */
+export const indicatorParameters = (name, locale) => {
+  const schema = schemas.schemas?.[locale]?.[name] ?? schemas.schemas?.[defaultLocale]?.[name];
+
+  if (!schema) return [];
+
+  const t = i18n[locale];
+
+  return Object.entries(schema.descriptions ?? {}).map(([parameter, description]) => {
+    const catalog = t.indicators.enums?.[enumCatalog[schema.properties?.[parameter]] ?? ''] ?? {};
+    const raw = schema.defaults?.[parameter] ?? '';
+
+    return {
+      label: t.indicators.parameters?.[parameter] ?? parameter,
+      value: catalog[raw] ?? formatDefault(raw),
+      description,
+    };
+  });
+};
+
+/** The built-in one-tap rules that use this indicator, in the order the rule constructor lists them. */
+export const presetsFor = (name, locale) => (presetSnapshot.presets?.[locale] ?? []).filter((preset) => preset.indicator === name);
+
 /**
  * Every page the site publishes, as { locale, file, urlPath, title, description, image,
  * imageAlt }. The root shell is not here: it is the language-neutral fallback document of
@@ -228,6 +323,9 @@ export const pageSources = (page) => [
   `src/i18n/${page.locale}.json`,
   'seo/copy.json',
   ...(page.kind === 'landing' ? [] : ['seo/indicator-descriptions.json']),
+  ...(page.kind === 'indicator'
+    ? ['seo/indicator-reading.json', 'seo/indicator-schema.json', 'seo/rule-presets.json']
+    : []),
 ];
 
 /**
